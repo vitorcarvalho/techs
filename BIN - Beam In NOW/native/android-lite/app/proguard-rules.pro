@@ -1,0 +1,2 @@
+-keepclassmembers class pt.bin.lite.BinBridge { *; }
+-keepattributes *Annotation*

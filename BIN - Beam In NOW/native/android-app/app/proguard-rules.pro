@@ -1,0 +1,3 @@
+-keep class org.webrtc.** { *; }
+-keep class pt.bin.app.** { *; }
+-keepattributes *Annotation*

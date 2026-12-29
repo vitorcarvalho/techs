@@ -1,0 +1,35 @@
+# BIN · Beam In Now
+
+> BIN is a free, open-source app for live video from people on the ground. Anyone can broadcast from a phone, and anyone can find broadcasts on a world map and watch them. Video travels peer to peer between viewers, so there is no company or video server in the middle.
+
+## What it is for
+
+- Protests, riots and civic events, where independent footage matters
+- Concerts, festivals, sports and street events
+- Places: a beach, a city square, a traffic jam, the weather right now
+- Personal adventures: hikes, travel, a boat trip
+
+## How it works
+
+- A broadcaster opens BIN on a phone (browser, Android app or iOS app) and taps Go live. No account is needed.
+- The phone's location services place the broadcast on the map as an area (about ±75 m by default), never an exact point. Network or VPN-based locations are rejected.
+- Discovery uses public Nostr relays (NIP-53 live events, kind 30311, tag "beaminnow").
+- Video uses WebRTC. The broadcaster sends to a few viewers, and each viewer can pass the stream on to a few more, forming a relay tree.
+- Chat and reactions travel through Nostr relays, not through the video tree. The broadcaster picks a type when going live (general, protest, event or outdoors), and viewers react with the matching icon: a heart, a flexed arm, a music note or a landscape.
+
+## Safety
+
+- Protected mode sends the broadcaster's video through a TURN relay, so viewers never see the broadcaster's IP address.
+- Each broadcast uses a new anonymous key.
+- BIN does not provide full anonymity: relay operators and mobile carriers can still see that a device is online. A VPN or Tor helps.
+
+## Limits
+
+- One broadcast reaches tens to around a hundred viewers on the peer-to-peer tree. Larger audiences need volunteer relays.
+- It needs an internet connection: it does not work in a full shutdown.
+- Broadcasts are live only. BIN does not record or store video anywhere.
+
+## Links
+
+- App: https://bin.pt/
+- Go live: https://bin.pt/broadcast.html

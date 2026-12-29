@@ -1,0 +1,7 @@
+# BIN welcomes search engines and AI crawlers on its public pages.
+# Watch links point at live, short-lived broadcasts, so they are not worth indexing.
+User-agent: *
+Allow: /
+Disallow: /broadcast.html
+
+Sitemap: https://bin.pt/sitemap.xml

@@ -1,0 +1,6938 @@
+###
+
+Vitor Carvalho:
+Dado o conhecimento que tens, se eu quisesse desenvolver o meu proprio projecto de streaming, uma app de streaming para um contexto especifico (nicho de mercado), o que podias sugerir dado o que conheces? faz um levantamento exaustivo do que é necessário, considerando que eventos live (SLE) e linear não fazem parte desse projecto ou serão apenas nice-to-have e que o essencial do projecto é apenas conteudo VOD/SVOD/AVOD. quero saber toda a pipeline e tecnologias que posso usar de forma simples para um projecto pessoal, usando os conceitos ou tecnologias que conheces. cria um manual bem detalhado, se for necessario em varias respostas de modo a que eu possa avaliar a viabilidade do que gostaria de fazer. evita usar identificadores internos e nomes de pessoas para evitar conflitos de autorizaçao
+
+Claro, Vitor. Vou estruturar isto como um manual prático de viabilidade para uma plataforma pessoal de streaming focada em VOD/SVOD/AVOD, sem live events nem linear no MVP.
+
+Baseei-me em padrões de arquitetura VOD encontrados na documentação disponível: ingestão de conteúdo, armazenamento de mezzanine, encoding/transcoding, packaging HLS/DASH/CMAF, origem/CDN, metadata, discovery, playback, DRM/entitlements, publicidade, commerce e telemetry. Para evitar conflitos de autorização, vou abstrair nomes internos e transformar esses conceitos em tecnologias abertas ou serviços cloud acessíveis para um projeto pessoal.
+
+Também consultei fontes públicas sobre ferramentas como FFmpeg, Shaka Packager, Video.js, Shaka Player, Supabase e Stripe Subscriptions.
+
+──────────
+Resposta:
+Manual para criar uma app pessoal de streaming VOD/SVOD/AVOD
+
+1. O que estás realmente a construir
+
+Uma app de streaming não é apenas “um player que toca vídeos”. Mesmo num projeto pequeno, há vários sistemas:
+
+• Catálogo: filmes, episódios, coleções, géneros, tags, imagens, descrições.
+• Pipeline de vídeo: upload, validação, transcode, packaging, thumbnails, subtitles.
+• Playback: gerar uma URL ou sessão de reprodução válida para o utilizador.
+• Entitlements: decidir se o utilizador pode ver o conteúdo.
+• Modelo comercial: gratuito, subscrição, ads, freemium.
+• Apps/frontend: web, mobile, TV ou apenas web no MVP.
+• Observabilidade: saber se os vídeos estão a tocar bem.
+• Backoffice: gerir conteúdos, metadata, planos, utilizadores.
+• Analytics: views, completion rate, erros, qualidade de playback.
+• Segurança/legal: direitos de conteúdo, privacidade, proteção contra abuso.
+
+Para um projeto pessoal, a recomendação é não tentares copiar a complexidade de uma plataforma global. Deves copiar os conceitos, mas usar tecnologia simples e gerida.
+
+──────────
+
+2. Escopo recomendado para MVP
+
+MVP realista
+
+Para primeira versão, eu faria:
+
+• Web app responsiva.
+• Conteúdo VOD only.
+• Sem live, sem linear.
+• Login simples.
+• Catálogo básico.
+• Player HLS.
+• Conteúdo free ou SVOD simples.
+• Backoffice mínimo para upload/gestão.
+• Analytics básico.
+• Sem DRM no início, ou com DRM apenas se o conteúdo exigir.
+• AVOD apenas como fase 2, porque publicidade complica muito a experiência.
+
+MVP demasiado ambicioso, evitar no início
+
+Evitaria começar com:
+
+• Apps nativas iOS/Android/TV.
+• Multi-CDN.
+• DRM multi-device completo.
+• SSAI profissional.
+• recomendações ML complexas.
+• pagamentos em múltiplos países.
+• downloads offline.
+• perfis familiares.
+• controlo parental avançado.
+• legendagem multi-idioma complexa.
+• live/SLE/linear.
+
+──────────
+
+3. Arquitetura conceptual
+
+A pipeline simplificada seria:
+
+text
+Upload do vídeo
+  -> Armazenamento original
+  -> Validação técnica
+  -> Transcode para múltiplas qualidades
+  -> Packaging HLS/DASH
+  -> Armazenamento de outputs
+  -> CDN
+  -> Catálogo/metadata
+  -> API de playback
+  -> Player
+  -> Telemetry/analytics
+
+
+
+
+E a arquitetura funcional:
+
+text
+Frontend Web
+  -> Backend/API
+      -> Auth
+      -> Catálogo
+      -> Entitlements
+      -> Playback session
+      -> Billing
+      -> Watch history
+      -> Analytics events
+  -> Player
+      -> HLS/DASH manifest via CDN
+      -> Subtitles
+      -> Ads, se aplicável
+
+
+
+
+──────────
+
+4. Stack simples recomendada
+
+Opção A — Mais simples e barata para projeto pessoal
+
+Boa se queres aprender e controlar a pipeline.
+
+• Frontend: Next.js ou React.
+• Backend: Supabase ou Node.js/Express/NestJS.
+• Base de dados: PostgreSQL via Supabase.
+• Auth: Supabase Auth.
+[4:37 PM]• Storage: S3-compatible storage, por exemplo AWS S3, Cloudflare R2, Backblaze B2 ou Supabase Storage.
+• Transcode: FFmpeg em job worker.
+• Packaging: FFmpeg para HLS simples; Shaka Packager ou Bento4 para algo mais robusto.
+• CDN: Cloudflare CDN, CloudFront ou Bunny CDN.
+• Player: Video.js, Shaka Player ou hls.js.
+• Payments: Stripe Billing.
+• Analytics: PostHog, Plausible, Umami, OpenTelemetry, ou logs custom.
+• Monitoring: Sentry + logs cloud.
+• Backoffice: página admin no próprio Next.js.
+
+Esta stack é provavelmente a melhor para validares viabilidade.
+
+Opção B — Mais gerida, menos engenharia de vídeo
+
+Boa se queres focar-te no produto e nicho.
+
+• Video platform: Mux, Cloudflare Stream, AWS IVS/VOD, Bitmovin, Vimeo OTT ou similar.
+• Frontend: Next.js.
+• Backend: Supabase/Firebase.
+• Payments: Stripe.
+• Player: player do fornecedor ou Video.js/Shaka Player.
+• CDN/encoding/packaging: tratado pelo fornecedor.
+
+Esta opção custa mais por minuto/GB, mas reduz brutalmente a complexidade.
+
+Opção C — Semi-profissional open-source/cloud
+
+Boa se queres aprender arquitetura OTT a sério.
+
+• Frontend: Next.js.
+• Backend: Node.js/NestJS.
+• DB: PostgreSQL.
+• Queue: BullMQ + Redis, ou SQS.
+• Workers: Docker containers com FFmpeg + Shaka Packager.
+• Storage: S3/R2/B2.
+• CDN: CloudFront/Cloudflare/Bunny.
+• Search: Meilisearch ou Typesense.
+• Analytics: ClickHouse ou PostHog.
+• Feature flags: Unleash ou GrowthBook.
+• Deployment: Fly.io, Render, Railway, Vercel, AWS ECS, Kubernetes se quiseres complicar.
+
+5. Pipeline de vídeo em detalhe
+
+5.1 Ingest
+
+O ingest é a entrada do conteúdo no sistema.
+
+Precisas de aceitar:
+
+• ficheiro de vídeo original, idealmente MP4/MOV/MKV;
+• metadata editorial;
+• imagens;
+• subtitles;
+• informação de direitos;
+• classificação etária, se relevante;
+• disponibilidade por país, se algum dia fores multi-região.
+
+Para MVP:
+
+• upload manual no admin;
+• guardar o ficheiro original num bucket source;
+• criar um registo na base de dados com estado uploaded.
+
+Exemplo de estados:
+
+text
+draft
+uploaded
+validating
+validated
+transcoding
+packaging
+ready
+failed
+unpublished
+published
+
+
+
+
+5.2 Validação técnica
+
+Antes de transcodificar, valida:
+
+• duração;
+• resolução;
+• codec;
+• framerate;
+• canais de áudio;
+• presença de áudio;
+• corrupção do ficheiro;
+• tamanho;
+• bitrate aproximado.
+
+Ferramenta:
+
+bash
+ffprobe -v quiet -print_format json -show_format -show_streams input.mp4
+
+
+
+
+Guarda o resultado numa tabela asset_technical_metadata.
+
+Campos úteis:
+
+• duration_seconds
+• video_codec
+• audio_codec
+• width
+• height
+• frame_rate
+• bitrate
+• audio_channels
+• language
+• has_subtitles
+
+5.3 Transcode
+
+Para streaming adaptativo, precisas de várias qualidades.
+
+Exemplo de ladder simples:
+
+• 1080p — 5000 kbps
+• 720p — 2800 kbps
+• 480p — 1400 kbps
+• 360p — 800 kbps
+• 240p — 400 kbps
+
+Para nicho pequeno, podes começar com:
+
+• 720p
+• 480p
+• 360p
+
+Isto reduz custo de storage e encoding.
+
+Exemplo simples com FFmpeg:
+
+bash
+ffmpeg -i input.mp4 \
+  -map 0:v:0 -map 0:a:0 \
+  -c:v libx264 -preset medium -crf 22 \
+  -c:a aac -b:a 128k \
+  -vf scale=-2:720 \
+  output_720p.mp4
+
+
+
+
+Para gerar várias renditions, usarias vários comandos ou um script.
+
+5.4 Packaging HLS
+
+HLS é o formato mais simples para começar porque funciona muito bem no ecossistema Apple e é amplamente suportado.
+
+Podes gerar HLS diretamente com FFmpeg:
+
+bash
+ffmpeg -i input.mp4 \
+  -codec: copy \
+  -start_number 0 \
+  -hls_time 6 \
+  -hls_playlist_type vod \
+  -hls_segment_filename "segment_%03d.ts" \
+  master.m3u8
+
+
+
+
+Mas para produção, é preferível usar:
+
+• Shaka Packager, que suporta HLS/DASH, common encryption e VOD;
+• Bento4, que também é comum para HLS/DASH;
+• FFmpeg para uma primeira versão.[4:37 PM]As fontes públicas indicam que FFmpeg serve para encoding e packaging simples, enquanto Bento4/Shaka Packager são melhores para packaging mais robusto, CMAF e DRM.
+
+5.5 HLS vs DASH vs CMAF
+
+Para MVP:
+
+• usa HLS.
+
+Para evolução:
+
+• usa CMAF para outputs comuns HLS/DASH.
+• DASH é útil para alguns browsers/devices e DRM com Widevine/PlayReady.
+• HLS é essencial para Apple.
+
+Recomendação:
+
+• Fase 1: HLS sem DRM.
+• Fase 2: HLS + DASH.
+• Fase 3: CMAF + DRM, se necessário.
+
+5.6 Storage de origem
+
+Estrutura de buckets:
+
+text
+/source
+  /asset-id/original.mp4
+
+/intermediate
+  /asset-id/720p.mp4
+  /asset-id/480p.mp4
+
+/output
+  /asset-id/hls/master.m3u8
+  /asset-id/hls/720p/segment_001.ts
+  /asset-id/hls/480p/segment_001.ts
+  /asset-id/subtitles/pt.vtt
+  /asset-id/images/poster.jpg
+
+
+
+
+Cloudflare R2 é interessante porque pode reduzir custos de egress. AWS S3 + CloudFront é mais tradicional. Bunny CDN também é simples.
+
+5.7 CDN
+
+Nunca sirvas vídeo diretamente do teu backend.
+
+O fluxo deve ser:
+
+text
+Player -> CDN -> Object Storage
+
+
+
+
+Vantagens:
+
+• menos carga no backend;
+• menor latência;
+• cache dos segmentos;
+• melhor escalabilidade;
+• menor risco de custos inesperados no servidor.
+
+Para MVP:
+
+• Cloudflare CDN + R2;
+• ou Bunny CDN + Bunny Storage;
+• ou S3 + CloudFront.
+
+──────────
+
+6. Playback
+
+6.1 Player recomendado
+
+Para Web:
+
+• Video.js: maduro, open-source, HTML5, HLS/DASH, grande ecossistema de plugins.
+• Shaka Player: excelente para DASH/HLS, DRM, adaptive streaming, EME/MSE.
+• hls.js: simples para HLS em browsers que não têm suporte nativo.
+
+Recomendação:
+
+• Se queres simplicidade: Video.js.
+• Se queres DRM/DASH no futuro: Shaka Player.
+• Se queres HLS minimalista: hls.js.
+
+6.2 API de playback
+
+Não deixes o frontend simplesmente consultar a URL do manifesto diretamente da base de dados, especialmente se tiveres SVOD.
+
+Cria uma API:
+
+http
+POST /api/playback/start
+
+
+
+
+Payload:
+
+json
+{
+  "assetId": "abc123",
+  "profileId": "profile_1",
+  "device": "web",
+  "sessionId": "uuid"
+}
+
+
+
+
+Resposta:
+
+json
+{
+  "playbackUrl": "https://cdn.example.com/assets/abc123/hls/master.m3u8",
+  "subtitles": [
+    {
+      "lang": "pt",
+      "url": "https://cdn.example.com/assets/abc123/subtitles/pt.vtt"
+    }
+  ],
+  "licenseUrl": null,
+  "tracking": {
+    "heartbeatIntervalSeconds": 30
+  }
+}
+
+
+
+
+A API deve:
+
+• validar login;
+• validar entitlement;
+• verificar disponibilidade do conteúdo;
+• verificar se o asset está published;
+• devolver URL de manifesto;
+• iniciar sessão de playback;
+• emitir evento playback_started.
+
+6.3 Playback session
+
+Cria tabela playback_sessions:
+
+text
+id
+user_id
+profile_id
+asset_id
+started_at
+ended_at
+last_heartbeat_at
+device_type
+player_name
+ip_hash
+country
+status
+
+
+
+
+Eventos:
+
+text
+play_requested
+playback_started
+manifest_loaded
+first_frame
+pause
+resume
+seek
+buffer_start
+buffer_end
+bitrate_changed
+heartbeat
+complete
+error
+
+
+
+
+Para MVP, começa com:
+
+• playback_started
+• heartbeat
+• playback_error
+• playback_completed
+
+──────────
+
+7. Metadata e catálogo
+
+A documentação interna aponta metadata como um enabler crítico da experiência: discovery, browse, personalization e qualidade da apresentação dependem de metadata fiável.
+
+Para um projeto pequeno, isto traduz-se em:
+
+7.1 Tipos de conteúdo
+
+Modelo mínimo:
+
+text
+Title
+  -> Movie
+  -> Series
+      -> Season
+          -> Episode
+
+
+
+
+Se o teu nicho for, por exemplo, fitness, educação, documentários, cinema independente ou cursos, podes usar:
+
+text
+Collection
+  -> Program
+      -> Episode / Lesson
+
+
+
+
+7.2 Campos essenciais
+
+Para cada asset:
+
+text
+id
+title
+slug
+description_short
+description_long
+type
+duration
+release_year
+genres
+tags
+language
+rating
+poster_image
+hero_image
+thumbnail_image
+availability_start
+availability_end
+monetization_type
+published
+created_at
+updated_at
+
+
+
+
+Para séries:
+
+```text
+[4:37 PM]series_id
+season_number
+episode_number
+episode_title
+Para nicho:
+
+```text
+difficulty
+instructor
+topic
+equipment
+duration_bucket
+mood
+audience
+
+
+
+
+Exemplo para fitness:
+
+text
+difficulty: beginner/intermediate/advanced
+duration_bucket: 0-10, 10-20, 20-40, 40+
+equipment: none, dumbbells, mat
+body_focus: upper, lower, full-body, mobility
+
+
+
+
+Exemplo para cinema independente:
+
+text
+director
+country
+festival_selection
+subgenre
+runtime
+original_language
+
+
+
+
+7.3 Imagens
+
+Precisas de várias proporções:
+
+• poster vertical;
+• thumbnail horizontal;
+• hero/banner;
+• square image;
+• player thumbnail, opcional.
+
+Recomendação:
+
+text
+poster: 2:3
+thumbnail: 16:9
+hero: 16:9 ou 21:9
+square: 1:1
+
+
+
+
+Podes gerar thumbnails automaticamente:
+
+bash
+ffmpeg -ss 00:01:00 -i input.mp4 -frames:v 1 thumbnail.jpg
+
+
+
+
+7.4 Subtitles
+
+Formato simples:
+
+• WebVTT (.vtt).
+
+Suporta:
+
+• legendas normais;
+• captions;
+• forced subtitles, se necessário.
+
+Exemplo no player:
+
+html
+<track
+  kind="subtitles"
+  src="/subtitles/asset-id/pt.vtt"
+  srclang="pt"
+  label="Português"
+/>
+
+
+
+
+──────────
+
+8. Discovery e experiência editorial
+
+Para MVP, evita personalização complexa.
+
+Começa com:
+
+• homepage com rails;
+• página de detalhe;
+• search simples;
+• continue watching;
+• watchlist/favorites;
+• categorias.
+
+8.1 Rails
+
+Exemplos:
+
+text
+Continue Watching
+New Releases
+Popular
+Recommended for Beginners
+Short Episodes
+Editor's Picks
+Recently Added
+
+
+
+
+Cria tabela rails:
+
+text
+id
+name
+slug
+sort_order
+rule_type
+manual_asset_ids
+filter_genre
+filter_tag
+published
+
+
+
+
+Tipos de rail:
+
+• manual;
+• por tag;
+• por género;
+• mais vistos;
+• recentes;
+• continue watching.
+
+8.2 Search
+
+Para MVP:
+
+• PostgreSQL full-text search.
+• Depois: Meilisearch ou Typesense.
+
+Search deve procurar em:
+
+• título;
+• descrição;
+• tags;
+• pessoas/instrutores/atores;
+• género.
+
+8.3 Continue Watching
+
+Tabela:
+
+text
+watch_progress
+  id
+  user_id
+  profile_id
+  asset_id
+  position_seconds
+  duration_seconds
+  completed
+  updated_at
+
+
+
+
+Regra:
+
+• guardar posição a cada 15–30 segundos;
+• se progresso > 90%, marcar como completo;
+• se completo, remover do continue watching ou mover para histórico.
+
+──────────
+
+9. Auth, perfis e identidade
+
+MVP
+
+Com Supabase, tens:
+
+• PostgreSQL;
+• auth;
+• APIs geradas;
+• storage;
+• edge functions;
+• row-level security.
+
+Modelo:
+
+text
+users
+profiles
+subscriptions
+entitlements
+watch_progress
+watchlist
+
+
+
+
+Perfis podem ser fase 2. No MVP, um utilizador = um perfil.
+
+Auth flows
+
+Suporta:
+
+• email/password;
+• magic link, opcional;
+• OAuth Google/Apple, opcional.
+
+Segurança mínima:
+
+• nunca expor service role key no frontend;
+• usar RLS se usares Supabase;
+• validar entitlement no backend, não apenas no client;
+• rate limit em endpoints sensíveis;
+• logs sem dados pessoais desnecessários.
+
+10. SVOD: subscrição
+
+Para SVOD simples, usa Stripe Billing.
+
+Conceitos:
+
+• Product;
+• Price;
+• Customer;
+• Subscription;
+• Invoice;
+• Webhook.
+
+Fluxo
+
+text
+User cria conta
+  -> Escolhe plano
+  -> Stripe Checkout
+  -> Webhook payment success
+  -> Criar entitlement
+  -> User pode ver conteúdo SVOD
+
+
+
+
+Webhooks importantes
+
+Segundo documentação e guias públicos de Stripe, deves tratar eventos como:
+
+• invoice.paid
+• invoice.payment_failed
+• customer.subscription.updated
+• customer.subscription.deleted
+
+Princípios:
+
+• webhooks devem ser idempotentes;
+• validar assinatura do webhook;
+• guardar eventos processados;
+• nunca confiar apenas no redirect de sucesso do checkout.
+
+Modelo de entitlement
+
+Tabela entitlements:
+
+text
+id
+user_id
+source
+plan_id
+status
+valid_from
+valid_until
+created_at
+updated_at
+
+
+
+
+Status:
+
+text
+active
+past_due
+cancelled
+expired
+trialing
+
+
+
+
+Quando o utilizador pede playback:
+
+```text
+if asset.monetization_type == "free":
+    allow
+if asset.monetization_type == "svod":[4:37 PM]require active entitlement
+if asset.monetization_type == "avod":
+    allow but require ad flow
+──────────
+
+*11. AVOD: publicidade*
+
+AVOD é mais complexo do que parece.
+
+Há duas abordagens:
+
+*11.1 Client-Side Ad Insertion, CSAI*
+
+O player carrega ads diretamente.
+
+Vantagens:
+
+• mais simples;
+• mais barato;
+• bom para MVP.
+
+Desvantagens:
+
+• bloqueadores de ads;
+• experiência menos suave;
+• tracking mais frágil.
+
+Tecnologias:
+
+• Google IMA SDK;
+• VAST tags;
+• Video.js ads plugins.
+
+Fluxo:
+
+```text
+Player inicia
+  -> pede ad tag
+  -> recebe VAST
+  -> toca preroll/midroll
+  -> depois toca conteúdo
+
+
+
+
+11.2 Server-Side Ad Insertion, SSAI
+O servidor gera um manifesto com ads inseridos.
+
+Vantagens:
+
+• melhor experiência;
+• menos bloqueio;
+• mais próximo de plataformas profissionais.
+
+Desvantagens:
+
+• mais caro;
+• muito mais complexo;
+• requer stitching/manipulação de manifests;
+• tracking e beacons mais difíceis.
+
+Para projeto pessoal:
+
+• começa sem ads;
+• depois CSAI;
+• só pensa em SSAI se houver escala ou monetização séria.
+
+11.3 Onde colocar ads
+
+Para VOD:
+
+• pre-roll;
+• mid-roll;
+• post-roll, menos comum.
+
+Para MVP AVOD:
+
+• 1 pre-roll por asset;
+• mid-roll apenas em vídeos longos;
+• frequency capping simples por utilizador.
+
+Tabela:
+
+text
+ad_rules
+  id
+  asset_id
+  ad_type
+  position_seconds
+  enabled
+
+
+
+
+──────────
+
+12. DRM e proteção de conteúdo
+
+12.1 Precisas mesmo de DRM?
+
+Para projeto pessoal, talvez não.
+
+Precisas de DRM se:
+
+• tens conteúdo licenciado;
+• os direitos exigem proteção;
+• queres reduzir pirataria;
+• tens acordos comerciais.
+
+Não precisas inicialmente se:
+
+• conteúdo é teu;
+• estás a validar produto;
+• tens audiência pequena;
+• queres reduzir complexidade.
+
+12.2 Alternativas antes de DRM
+
+Antes de DRM, podes usar:
+
+• URLs assinadas;
+• CDN token authentication;
+• expiração curta de manifest URLs;
+• watermark visível;
+• limitar downloads diretos;
+• rate limiting;
+• monitorização de abuso.
+
+Isto não impede pirataria, mas reduz abuso casual.
+
+12.3 DRM completo
+
+Para DRM precisas de:
+
+• packaging encriptado;
+• license server;
+• integração no player;
+• suporte por browser/device.
+
+Tecnologias:
+
+• Widevine: Chrome/Android.
+• FairPlay: Safari/iOS/tvOS.
+• PlayReady: Edge/Windows/algumas TVs.
+
+O Shaka Packager suporta packaging para HLS/DASH e common encryption. O Shaka Player suporta playback adaptativo com EME/MSE e DRM quando configurado com license servers.
+
+Mas DRM multi-platform é uma fase avançada. Para MVP, eu não começaria por aqui.
+
+──────────
+
+13. Backend/API
+
+13.1 Endpoints mínimos
+
+Catálogo:
+
+http
+GET /api/home
+GET /api/assets/:id
+GET /api/search?q=
+GET /api/rails/:slug
+
+
+
+
+Auth:
+
+http
+POST /api/auth/login
+POST /api/auth/logout
+GET /api/me
+
+
+
+
+Playback:
+
+http
+POST /api/playback/start
+POST /api/playback/heartbeat
+POST /api/playback/end
+POST /api/playback/error
+
+
+
+
+User features:
+
+http
+GET /api/watchlist
+POST /api/watchlist/:assetId
+DELETE /api/watchlist/:assetId
+
+GET /api/continue-watching
+POST /api/progress
+
+
+
+
+Admin:
+
+http
+POST /api/admin/assets
+POST /api/admin/assets/:id/upload
+POST /api/admin/assets/:id/process
+PATCH /api/admin/assets/:id
+POST /api/admin/assets/:id/publish
+
+
+
+
+Billing:
+
+http
+POST /api/billing/create-checkout-session
+POST /api/billing/webhook
+GET /api/billing/status
+
+
+
+
+13.2 BFF pattern
+
+Mesmo num projeto pequeno, recomendo um backend-for-frontend conceptual:
+
+text
+Frontend não fala com 10 serviços.
+Frontend fala com a tua API.
+A tua API agrega catálogo, entitlement, playback e user state.
+
+
+
+
+Isto simplifica o cliente.
+
+──────────
+
+14. Data model inicial
+
+Tabelas principais
+
+text
+users
+profiles
+assets
+asset_files
+asset_images
+asset_subtitles
+collections
+rails
+rail_items
+watch_progress
+watchlist
+playback_sessions
+playback_events
+plans
+subscriptions
+entitlements
+processing_jobs
+
+
+
+
+Asset
+
+```text
+assets[4:37 PM]id
+  title
+  slug
+  description
+  type
+  duration_seconds
+  language
+  rating
+  monetization_type
+  status
+  published_at
+  created_at
+  updated_at
+*Asset files*
+
+```text
+asset_files
+  id
+  asset_id
+  file_type
+  storage_path
+  cdn_url
+  format
+  quality
+  bitrate
+  width
+  height
+  created_at
+
+
+
+
+Processing jobs
+
+text
+processing_jobs
+  id
+  asset_id
+  type
+  status
+  input_path
+  output_path
+  error_message
+  started_at
+  completed_at
+
+
+
+
+Tipos:
+
+text
+validate
+transcode
+package
+thumbnail
+subtitle_convert
+publish
+
+
+
+
+──────────
+
+15. Job queue e processamento assíncrono
+
+Não faças transcode dentro de uma request HTTP.
+
+Usa:
+
+• BullMQ + Redis;
+• ou AWS SQS;
+• ou Cloudflare Queues;
+• ou Supabase Edge Function apenas para orquestrar, não para encoding pesado;
+• ou GitHub Actions/manual no MVP super inicial.
+
+Fluxo:
+
+text
+Admin faz upload
+  -> API cria processing_job
+  -> Queue recebe job
+  -> Worker processa com FFmpeg
+  -> Worker atualiza DB
+  -> Worker publica outputs
+
+
+
+
+Worker pseudo-code
+
+ts
+async function processAsset(assetId: string) {
+  await setStatus(assetId, "validating")
+  const metadata = await ffprobe(asset.sourcePath)
+
+  await setStatus(assetId, "transcoding")
+  await transcode(asset.sourcePath, renditions)
+
+  await setStatus(assetId, "packaging")
+  await packageHls(renditions)
+
+  await setStatus(assetId, "ready")
+}
+
+
+
+
+──────────
+
+16. Frontend
+
+16.1 Páginas mínimas
+
+text
+/
+  Homepage
+
+/browse
+  Todas as categorias
+
+/search
+  Pesquisa
+
+/watch/:assetId
+  Player
+
+/title/:slug
+  Detail page
+
+/account
+  Conta/subscrição
+
+/admin
+  Backoffice
+
+
+
+
+16.2 Componentes
+
+text
+HeroBanner
+Rail
+AssetCard
+ContinueWatchingRail
+VideoPlayer
+PlaybackError
+SubscribeModal
+LoginModal
+AdminAssetForm
+UploadProgress
+
+
+
+
+16.3 Player component
+
+Com Video.js:
+
+tsx
+import videojs from "video.js"
+import "video.js/dist/video-js.css"
+
+export function Player({ src }: { src: string }) {
+  return (
+    <video
+      id="player"
+      className="video-js vjs-default-skin"
+      controls
+      preload="auto"
+      data-setup="{}"
+    >
+      <source src={src} type="application/x-mpegURL" />
+    </video>
+  )
+}
+
+
+
+
+Com Shaka Player, seria melhor para DASH/DRM no futuro.
+
+──────────
+
+17. Telemetry e KPIs
+
+As fontes internas destacam qualidade de playback, reliability e core experience como preocupações centrais. Para projeto pessoal, mede desde cedo.
+
+Métricas essenciais
+
+Produto:
+
+• utilizadores ativos;
+• starts;
+• completion rate;
+• tempo visto;
+• conteúdos mais vistos;
+• search queries;
+• conversão para subscrição.
+
+Playback:
+
+• playback start success rate;
+• video start time;
+• rebuffering ratio;
+• fatal error rate;
+• bitrate médio;
+• exits antes do primeiro frame;
+• manifest load errors;
+• CDN errors.
+
+Commerce:
+
+• checkout started;
+• checkout completed;
+• payment failed;
+• subscription cancelled;
+• trial conversion.
+
+Eventos mínimos
+
+text
+app_opened
+asset_impression
+asset_clicked
+play_requested
+play_started
+first_frame
+heartbeat
+playback_error
+playback_completed
+search_performed
+subscription_started
+subscription_cancelled
+
+
+
+
+Ferramentas simples
+
+• PostHog para produto.
+• Sentry para erros frontend/backend.
+• Plausible ou Umami para web analytics simples.
+• Logs estruturados no backend.
+• Grafana/Prometheus se quiseres algo mais técnico.
+
+──────────
+
+18. QA e release
+
+Mesmo para projeto pessoal, cria um processo leve.
+
+Checklist de QA
+
+Antes de publicar conteúdo:
+
+• vídeo toca em Chrome;
+• vídeo toca em Safari;
+• vídeo toca em mobile;
+• legenda aparece;
+• poster aparece;
+• asset aparece no catálogo;
+• entitlement funciona;
+• utilizador sem subscrição não vê SVOD;
+• utilizador com subscrição vê SVOD;
+• progresso é guardado;
+• player recupera de refresh;
+• analytics recebe eventos.
+
+Testes automatizados
+
+Prioridade:
+
+• unit tests para entitlement;
+• integration tests para playback API;
+• e2e básico com Playwright;
+• teste de upload/processamento com asset pequeno.
+
+Release
+[4:37 PM]Para app pessoal:
+
+• deploy frontend via Vercel;
+• backend via Supabase/Render/Fly.io;
+• workers via Docker num serviço separado;
+• migrations versionadas;
+• feature flags simples via variável/env ou GrowthBook.
+
+──────────
+
+19. Roadmap recomendado
+
+Fase 0 — Prova técnica
+
+Objetivo: tocar um vídeo HLS no browser.
+
+Entregáveis:
+
+• escolher storage;
+• gerar HLS com FFmpeg;
+• servir via CDN;
+• tocar com Video.js ou hls.js;
+• página simples /watch.
+
+Critério de sucesso:
+
+• vídeo começa em menos de alguns segundos;
+• funciona em desktop e mobile.
+
+Fase 1 — Catálogo VOD
+
+Entregáveis:
+
+• base de dados;
+• assets;
+• metadata;
+• imagens;
+• homepage;
+• detail page;
+• player;
+• upload manual.
+
+Critério de sucesso:
+
+• consegues publicar 10–20 vídeos manualmente.
+
+Fase 2 — Auth + SVOD
+
+Entregáveis:
+
+• login;
+• Stripe Checkout;
+• webhooks;
+• entitlement;
+• bloqueio de playback para não assinantes.
+
+Critério de sucesso:
+
+• utilizador paga e ganha acesso;
+• cancelamento remove acesso no fim do período.
+
+Fase 3 — Continue watching + analytics
+
+Entregáveis:
+
+• progresso;
+• histórico;
+• eventos;
+• dashboard básico.
+
+Critério de sucesso:
+
+• sabes quem viu o quê e onde ocorreram erros.
+
+Fase 4 — Melhor pipeline de vídeo
+
+Entregáveis:
+
+• queue;
+• worker;
+• validação técnica;
+• transcode multi-rendition;
+• thumbnails automáticos;
+• subtitles.
+
+Critério de sucesso:
+
+• upload gera automaticamente outputs prontos para streaming.
+
+Fase 5 — AVOD
+
+Entregáveis:
+
+• ad tags;
+• pre-roll;
+• tracking;
+• regras simples por asset.
+
+Critério de sucesso:
+
+• conteúdo gratuito monetizado com ads simples.
+
+Fase 6 — Escala e hardening
+
+Entregáveis:
+
+• signed URLs;
+• CDN token auth;
+• rate limits;
+• monitoring;
+• alertas;
+• backups;
+• search dedicado;
+• eventual DRM.
+
+──────────
+
+20. Custos e viabilidade
+
+Os custos principais são:
+
+• storage de originais;
+• storage de renditions;
+• egress/CDN;
+• encoding/transcoding;
+• base de dados;
+• hosting frontend/backend;
+• pagamentos;
+• ads, se usares ad server;
+• monitoring.
+
+O maior risco financeiro
+
+Egress de vídeo.
+
+Mesmo que storage seja barato, streaming consome largura de banda.
+
+Exemplo conceptual:
+
+text
+1 hora de vídeo a 3 Mbps ~= 1.35 GB por hora vista
+1000 horas vistas ~= 1.35 TB de egress
+
+
+
+
+Por isso:
+
+• usa CDN;
+• escolhe bitrates razoáveis;
+• usa 720p como default inicial se o nicho permitir;
+• controla abuso;
+• mede consumo desde cedo.
+
+Estratégia de contenção
+
+• limitar qualidade máxima no MVP;
+• usar Cloudflare R2/Bunny para egress mais previsível;
+• não guardar renditions desnecessárias;
+• apagar intermediates após packaging;
+• gerar 1080p só para conteúdos premium/importantes.
+
+──────────
+
+21. Decisões críticas
+
+21.1 Conteúdo próprio ou licenciado?
+
+Se é teu:
+
+• podes começar sem DRM.
+• processo é mais simples.
+
+Se é licenciado:
+
+• contratos podem exigir DRM;
+• podem exigir geo-blocking;
+• podem exigir relatórios;
+• podem exigir auditoria de playback;
+• podem exigir anti-pirataria.
+
+21.2 Web only ou apps?
+
+Recomendo:
+
+• Web first.
+• PWA depois.
+• Mobile apps só se houver tração.
+• TV apps muito mais tarde.
+
+TV apps são caras em QA, distribuição, certificação e manutenção.
+
+21.3 SVOD ou AVOD primeiro?
+
+Para nicho, eu começaria com SVOD ou freemium.
+
+AVOD exige escala. Ads só compensam se tiveres bastante watch time.
+
+Modelo recomendado:
+
+text
+Free:
+  trailers, amostras, alguns episódios
+
+Paid:
+  catálogo completo, sem ads
+
+Optional AVOD:
+  conteúdo gratuito com pre-roll
+
+
+
+
+──────────
+
+22. Exemplo de implementação MVP
+
+Stack concreta que eu escolheria
+
+Para projeto pessoal:
+
+• Frontend: Next.js + Tailwind.
+• Backend: Supabase + Edge Functions ou Next.js API routes.
+• DB: Supabase PostgreSQL.
+• Auth: Supabase Auth.
+• Payments: Stripe Checkout + webhooks.
+• Storage: Cloudflare R2 ou S3.
+• CDN: Cloudflare.
+• Transcode: FFmpeg num worker Docker.
+• Packaging: FFmpeg inicialmente; Shaka Packager depois.
+[4:37 PM]• Player: Video.js inicialmente; Shaka Player se fores para DRM/DASH.
+• Analytics: PostHog + Sentry.
+• Admin: dentro da própria app.
+
+Estrutura de repo
+
+text
+/apps/web
+  Next.js app
+
+/apps/worker
+  FFmpeg worker
+
+/packages/db
+  schema/migrations
+
+/packages/shared
+  types/utilities
+
+/infra
+  docker-compose
+  deployment scripts
+
+
+
+
+Docker worker
+
+dockerfile
+FROM node:20-bookworm
+
+RUN apt-get update && apt-get install -y ffmpeg
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+CMD ["npm", "run", "worker"]
+
+
+
+
+──────────
+
+23. Exemplo de user journey
+
+Utilizador gratuito
+
+text
+Abre homepage
+  -> vê catálogo free
+  -> clica num vídeo
+  -> API valida que é free
+  -> player recebe HLS URL
+  -> vídeo toca
+  -> analytics guarda progresso
+
+
+
+
+Utilizador SVOD
+
+text
+Abre asset premium
+  -> app pede login
+  -> user faz login
+  -> app pede subscrição
+  -> Stripe Checkout
+  -> webhook confirma pagamento
+  -> entitlement ativo
+  -> playback permitido
+
+
+
+
+Admin
+
+text
+Admin cria asset
+  -> faz upload do vídeo
+  -> worker valida
+  -> worker transcodifica
+  -> worker gera HLS
+  -> admin adiciona metadata/imagens
+  -> admin publica
+  -> asset aparece no catálogo
+
+
+
+
+──────────
+
+24. Nice-to-have futuros
+
+Depois do MVP:
+
+• perfis múltiplos;
+• parental controls;
+• recomendações;
+• downloads offline;
+• app mobile;
+• app TV;
+• DRM;
+• multi-language metadata;
+• trailers;
+• clips;
+• playlists;
+• ratings;
+• comments/community;
+• coupons/promotions;
+• gift subscriptions;
+• bundles;
+• creator dashboard;
+• rev-share reporting;
+• content moderation;
+• AI metadata enrichment;
+• automatic subtitle generation;
+• chapter markers;
+• thumbnails preview on seek.
+
+──────────
+
+25. Pontos de atenção legais
+
+Não ignores:
+
+• direitos de distribuição;
+• música no conteúdo;
+• direitos territoriais;
+• GDPR/privacidade;
+• termos de serviço;
+• política de cookies;
+• política de cancelamento;
+• impostos/VAT, dependendo do país;
+• idade mínima;
+• classificação etária;
+• accessibility, especialmente captions.
+
+Para projeto pessoal interno/experimental, é simples. Para público pagante, isto torna-se importante.
+
+──────────
+
+26. Checklist de viabilidade
+
+Antes de avançares, responde:
+
+• Qual é o nicho?
+• O conteúdo é teu?
+• Quantas horas de conteúdo vais ter no lançamento?
+• Quantas horas vistas por mês esperas?
+• O modelo é SVOD, AVOD ou híbrido?
+• Precisas de DRM?
+• Vais começar só com Web?
+• Tens orçamento mensal máximo?
+• Precisas de legendas?
+• O conteúdo é local ou internacional?
+• Há direitos territoriais?
+• Queres construir para aprender ou para lançar comercialmente?
+
+Se a resposta for “quero validar um nicho”, então o MVP deve ser muito simples.
+
+──────────
+
+27. Minha recomendação final
+
+Eu faria assim:
+
+MVP de 4–6 semanas
+
+• Next.js web app.
+• Supabase Auth + Postgres.
+• Cloudflare R2 + CDN.
+• FFmpeg para HLS.
+• Video.js.
+• Stripe para SVOD.
+• Admin simples.
+• Sem DRM.
+• Sem AVOD.
+• Sem apps nativas.
+• Sem live/linear.
+
+Depois
+
+• adicionar queue/worker robusto;
+• melhorar packaging com Shaka Packager;
+• adicionar search;
+• adicionar analytics de playback;
+• adicionar AVOD simples com CSAI;
+• só depois pensar em DRM e apps.
+
+A arquitetura profissional ensina-nos que a experiência de streaming depende de uma cadeia inteira: metadata, playback, entitlement, delivery, analytics e operações. Mas para um projeto pessoal, o segredo é reduzir a cadeia ao mínimo viável sem destruir a experiência.
+
+O teu primeiro objetivo não deve ser “construir uma Netflix”. Deve ser:
+
+text
+Conseguir publicar conteúdo de nicho,
+fazer users descobrirem esse conteúdo,
+permitir playback fiável,
+e validar se alguém quer pagar ou ver ads por isso.
+
+
+
+
+Se quiseres, numa próxima resposta posso criar a Parte 2 com um plano técnico passo-a-passo de implementação, incluindo schema SQL, estrutura Supabase, endpoints, worker FFmpeg e exemplo de player em Next.js.
+──────────
+
+###
+
+Vitor Carvalho:
+faz tambem a mesma analise caso queira adicionar como nice-to-have linear e eventos (similar a SLE) onde consideras tambem toda a pipeline necessaria
+
+Resposta:
+Claro, Vitor. Vou fazer a extensão do manual anterior para cobrir linear e eventos live tipo SLE como nice-to-have, mantendo o foco num projeto pessoal/nicho e evitando nomes/identificadores internos.
+
+A análise abaixo é baseada nos padrões que aparecem na documentação disponível sobre live events/linear: scheduling + metadata, ingest/contribution, encoding live, packaging CMAF/HLS/DASH, origin/CDN, DRM, SSAI/DAI, playback, telemetry, failover, slates, entitlement, EPG e conversão pós-evento para VOD. Complementei com fontes públicas sobre arquitetura OTT/live, que reforçam os mesmos blocos: ingest, transcode/encode, packaging, origin, CDN, player, entitlement e analytics.
+
+──────────
+
+Extensão do manual: adicionar linear e eventos live como nice-to-have
+
+1. Primeiro: vale a pena adicionares live/linear?
+
+Para um projeto pessoal, eu dividiria assim:
+
+• VOD/SVOD/AVOD → core do produto.
+• Eventos live ocasionais → nice-to-have relativamente viável, se forem poucos e planeados.
+• Linear 24/7 → nice-to-have caro e operacionalmente exigente.
+• Linear temporário/pop-up channel → opção intermédia e muito mais realista.
+
+A minha recomendação seria:
+
+text
+MVP:
+  VOD
+
+Fase 2:
+  SVOD / AVOD
+
+Fase 3:
+  eventos live ocasionais
+
+Fase 4:
+  replay / event-to-VOD
+
+Fase 5:
+  linear pop-up
+
+Fase 6:
+  linear 24/7, apenas se houver escala
+
+
+
+
+A razão é simples: live e linear mudam completamente a natureza operacional do projeto. Com VOD, se algo falha, corriges e republicas. Com live, se algo falha, a experiência falha no momento e não há “segunda tentativa”.
+
+──────────
+
+2. Diferença entre VOD, eventos live e linear
+
+VOD
+
+Conteúdo pré-processado.
+
+text
+Upload -> transcode -> package -> CDN -> playback
+
+
+
+
+Tens tempo para validar, testar, corrigir metadata e republicar.
+
+Evento live tipo SLE
+
+Evento com hora de início e fim.
+
+text
+Schedule -> live ingest -> live encode -> live package -> CDN -> playback
+
+
+
+
+Exemplos:
+
+• concerto;
+• webinar premium;
+• aula ao vivo;
+• evento desportivo;
+• estreia com transmissão ao vivo;
+• conferência;
+• stream temporário para comunidade.
+
+Linear
+
+Canal contínuo com grelha/programação.
+
+text
+Schedule/EPG -> playout -> ingest -> encode -> package -> CDN -> playback
+
+
+
+
+Exemplos:
+
+• canal 24/7 de documentários;
+• canal FAST;
+• canal de aulas;
+• canal musical;
+• canal temático com playlists;
+• canal editorial com programação contínua.
+
+Linear pop-up
+
+Canal temporário que existe durante um período limitado.
+
+Exemplo:
+
+text
+Canal especial de festival
+Canal de evento durante 3 dias
+Canal de aulas ao vivo durante uma semana
+
+
+
+
+Para um projeto pessoal, linear pop-up é muito mais viável do que linear 24/7.
+
+──────────
+
+3. Nova arquitetura conceptual com live/linear
+
+A arquitetura do teu projeto passa a ter três pipelines:
+
+text
+1. VOD Pipeline
+   Upload -> Encode -> Package -> Origin -> CDN -> Playback
+
+2. Live Event Pipeline
+   Schedule -> Ingest -> Live Encode -> Live Package -> Origin -> CDN -> Playback -> Optional Recording -> VOD Replay
+
+3. Linear Pipeline
+   Schedule/EPG -> Playout -> Ingest -> Live Encode -> Live Package -> Origin -> CDN -> Playback
+
+
+
+
+Uma arquitetura simplificada:
+
+text
+Admin / Backoffice
+  -> Content Management
+  -> Event Management
+  -> Channel Management
+  -> Scheduling / EPG
+
+Media Plane
+  -> VOD processing
+  -> Live ingest
+  -> Live encoding
+  -> Packaging
+  -> Origin
+  -> CDN
+
+Control Plane
+  -> Auth
+  -> Entitlements
+  -> Playback API
+  -> Ad rules
+  -> Geo rules
+  -> DRM / signed URLs
+
+Apps
+  -> Home
+  -> VOD detail
+  -> Live event detail
+  -> Linear guide
+  -> Player
+
+Telemetry
+  -> Playback QoE
+  -> Live health
+  -> CDN metrics
+  -> Encoder health
+  -> Business analytics
+
+
+
+
+──────────
+
+4. O que tens de adicionar ao sistema existente
+
+Se partirmos da plataforma VOD do manual anterior, para suportar live/linear tens de acrescentar:
+
+• event management;
+• channel management;
+• scheduling;
+• EPG, se houver linear;
+[9:37 AM]• live ingest;
+• live encoder;
+• live packaging;
+• low-latency ou standard-latency streaming;
+• origin live;
+• manifest dinâmico;
+• slates/fallback streams;
+• health monitoring em tempo real;
+• operational runbooks;
+• event-to-VOD recording;
+• ad markers, se houver AVOD/DAI;
+• DRM/live key rotation, se necessário;
+• playback states: scheduled, live, ended, replay available.
+
+──────────
+
+5. Pipeline de eventos live tipo SLE
+
+5.1 Visão geral
+
+Um evento live tem esta pipeline:
+
+text
+Criar evento
+  -> adicionar metadata
+  -> configurar fonte live
+  -> agendar janela de teste
+  -> iniciar ingest
+  -> validar sinal
+  -> iniciar encoder
+  -> gerar HLS/DASH/CMAF live
+  -> publicar evento
+  -> user carrega play
+  -> playback API valida entitlement
+  -> player toca live manifest
+  -> monitorizar QoE
+  -> terminar evento
+  -> opcionalmente gravar e publicar replay VOD
+
+
+
+
+──────────
+
+5.2 Modelo de estados do evento
+
+Para eventos, precisas de estados separados dos assets VOD:
+
+text
+draft
+scheduled
+source_configured
+testing
+ready
+pre_live
+live
+ended
+processing_replay
+replay_ready
+cancelled
+failed
+
+
+
+
+Exemplo:
+
+text
+draft:
+  criado mas incompleto
+
+scheduled:
+  metadata e horário definidos
+
+source_configured:
+  fonte de ingest atribuída
+
+testing:
+  sinal a ser testado
+
+ready:
+  pronto para transmissão
+
+pre_live:
+  janela antes do início, talvez com slate
+
+live:
+  evento em direto
+
+ended:
+  evento terminou
+
+processing_replay:
+  gravação a ser convertida para VOD
+
+replay_ready:
+  replay publicado
+
+
+
+
+──────────
+
+5.3 Metadata de evento
+
+Tabela live_events:
+
+text
+id
+title
+slug
+description
+event_type
+status
+starts_at
+ends_at
+pre_live_starts_at
+post_live_ends_at
+poster_image
+hero_image
+monetization_type
+entitlement_plan_id
+geo_allowed_countries
+recording_enabled
+replay_asset_id
+created_at
+updated_at
+
+
+
+
+Campos importantes:
+
+• starts_at — hora oficial de início;
+• ends_at — hora prevista de fim;
+• pre_live_starts_at — quando o player já pode abrir, por exemplo com slate;
+• post_live_ends_at — margem após o evento;
+• recording_enabled — se vais gerar replay;
+• monetization_type — free, svod, avod, ppv;
+• event_type — webinar, sports, concert, premiere, class, conference.
+
+Para eventos, também precisas de metadata operacional:
+
+text
+source_id
+ingest_url
+stream_key
+encoder_profile
+drm_policy
+ad_policy
+slate_policy
+recording_policy
+
+
+
+
+──────────
+
+5.4 Fonte live / contribution
+
+Aqui está uma grande diferença face ao VOD.
+
+No VOD, o input é um ficheiro.
+No live, o input é um stream.
+
+Protocolos comuns:
+
+• RTMP — simples, muito suportado, bom para MVP;
+• SRT — melhor para contribuição profissional, resiliente a perda de pacotes;
+• RIST — usado em workflows broadcast/pro;
+• WebRTC/WHIP — baixa latência, bom para interatividade;
+• MPEG-TS over UDP/RTP — mais broadcast/tradicional.
+
+Para projeto pessoal:
+
+Opção simples
+
+text
+OBS / StreamYard / vMix
+  -> RTMP ingest
+  -> live encoder/cloud service
+  -> HLS
+  -> CDN
+  -> player
+
+
+
+
+Opção mais robusta
+
+text
+OBS / hardware encoder / vMix
+  -> SRT ingest
+  -> cloud live encoder
+  -> CMAF/HLS/DASH
+  -> CDN
+  -> player
+
+
+
+
+Recomendação:
+
+• começa com RTMP se queres simplicidade;
+• evolui para SRT se a fiabilidade da fonte for importante.
+
+──────────
+
+5.5 Ferramentas para ingest/live encoding
+
+Para projeto pessoal, tens três caminhos.
+
+Opção A — Managed live video platform
+
+Mais simples.
+
+Exemplos de categorias:
+
+• Mux Live Streaming;
+• Cloudflare Stream Live;
+• AWS MediaLive + MediaPackage;
+• Vimeo/Livestream;
+• Wowza;
+• Bitmovin Live Encoder;
+• Castr, Restream, etc.
+
+Vantagens:
+
+• ingest pronto;
+• encoding pronto;
+• HLS pronto;
+• muitas vezes gravação automática;
+• menos operação.
+
+Desvantagens:
+
+• custo por hora live;
+• menos controlo;
+• dependência de fornecedor.
+
+Opção B — Open-source/self-managed
+
+Mais controlo, mais dor.
+
+Possíveis componentes:
+
+• NGINX RTMP module;
+• OvenMediaEngine;[9:37 AM]• SRS — Simple Realtime Server;
+• FFmpeg;
+• GStreamer;
+• Node Media Server;
+• Ant Media Server.
+
+Vantagens:
+
+• controlo;
+• aprendizagem;
+• pode ser barato em pequena escala.
+
+Desvantagens:
+
+• operação complexa;
+• maior risco de falha;
+• monitorização e scaling ficam contigo.
+
+Opção C — Híbrida
+
+Boa para projeto pessoal sério.
+
+text
+RTMP/SRT ingest gerido
+  -> output HLS
+  -> teu backend controla metadata, entitlement e playback
+
+
+
+
+Ou seja: não tentas construir tudo. Usas fornecedor para o media plane live e manténs o teu produto/control plane.
+
+Esta é a opção que eu recomendaria.
+
+──────────
+
+6. Live encoding e ABR ladder
+
+Ao contrário de VOD, o live encoding acontece em tempo real.
+
+Para cada input, geras várias renditions:
+
+text
+1080p - 5000 kbps
+720p  - 3000 kbps
+480p  - 1400 kbps
+360p  - 800 kbps
+
+
+
+
+Para projeto pessoal:
+
+text
+720p - 2500/3000 kbps
+480p - 1200/1500 kbps
+360p - 700/900 kbps
+
+
+
+
+Se o conteúdo for aulas, talks, webinars ou nicho educativo, provavelmente 720p chega.
+
+Se for desporto, dança, fitness ou concertos, precisas de mais qualidade e talvez 50/60 fps.
+
+Regras práticas
+
+• talks/webinars: 720p, 25/30 fps;
+• fitness/dança: 720p/1080p, 30/50/60 fps;
+• desporto: 1080p, 50/60 fps desejável;
+• música/concertos: áudio mais importante, 1080p opcional;
+• eventos premium: redundância obrigatória.
+
+──────────
+
+7. Live packaging
+
+Para playback web/mobile/TV, o encoder precisa gerar:
+
+• HLS live;
+• opcionalmente DASH;
+• idealmente CMAF para reutilizar segmentos entre HLS/DASH;
+• LL-HLS ou LL-DASH se precisares baixa latência.
+
+Para projeto pessoal:
+
+text
+Standard HLS live
+segment duration: 4–6s
+latência esperada: 20–45s
+
+
+
+
+Para eventos comunitários, aulas, estreias ou conferências, isto chega.
+
+Se precisares de chat sincronizado ou interatividade:
+
+text
+LL-HLS / WebRTC
+latência: 2–10s ou sub-segundo, dependendo da tecnologia
+
+
+
+
+Mas baixa latência aumenta bastante a complexidade.
+
+──────────
+
+8. Latência: decisão importante
+
+Tens três níveis:
+
+Standard live
+
+text
+20–45 segundos
+
+
+
+
+Boa para:
+
+• eventos passivos;
+• concertos;
+• webinars sem interação em tempo real;
+• canais lineares;
+• premieres.
+
+Tecnologia:
+
+• HLS standard.
+
+Low latency
+
+text
+5–15 segundos
+
+
+
+
+Boa para:
+
+• chat durante live;
+• aulas com perguntas;
+• eventos com interação moderada.
+
+Tecnologia:
+
+• LL-HLS;
+• LL-DASH;
+• CMAF chunked transfer.
+
+Ultra low latency
+
+text
+sub-segundo a 3 segundos
+
+
+
+
+Boa para:
+
+• leilões;
+• gaming;
+• apostas;
+• comunicação bidirecional;
+• eventos extremamente interativos.
+
+Tecnologia:
+
+• WebRTC.
+
+Para o teu caso, eu só escolheria ultra-low-latency se o nicho depender mesmo disso. Caso contrário, HLS standard ou LL-HLS é suficiente.
+
+──────────
+
+9. Slates e fallback
+
+Documentação de live profissional destaca slating/fallback como parte essencial. Para um projeto pessoal, traduz-se nisto:
+
+Precisas de ter o que mostrar quando:
+
+• o evento ainda não começou;
+• a fonte caiu;
+• há intervalo;
+• o evento terminou;
+• há manutenção;
+• há direitos bloqueados;
+• a transmissão não está disponível no país do utilizador.
+
+Tipos de slate:
+
+text
+pre_event_slate
+technical_difficulty_slate
+intermission_slate
+post_event_slate
+geo_blocked_slate
+subscription_required_slate
+event_ended_slate
+
+
+
+
+No MVP, podes usar imagens ou vídeos curtos em loop.
+
+Exemplo simples:
+
+text
+Se evento ainda não começou:
+  player mostra "O evento começa às 20:00"
+
+Se stream live não disponível:
+  player toca fallback.mp4 ou mostra erro amigável
+
+Se evento terminou:
+  mostrar "Replay disponível em breve"
+
+
+
+
+Para uma abordagem mais avançada, o encoder/origin pode substituir automaticamente a fonte live por um slate.
+
+──────────
+
+10. Playback API para live events
+
+No VOD tinhas:
+
+http
+POST /api/playback/start
+
+
+
+
+Para live, recomendo manter o mesmo endpoint, mas aceitar tipos diferentes.
+
+Payload:
+
+```json
+{
+  "contentType": "live_event",
+  "contentId": "event_123",
+  "device": "web",[9:37 AM]"sessionId": "uuid"
+}
+Resposta:
+
+```json
+{
+  "playbackType": "live",
+  "status": "live",
+  "playbackUrl": "https://cdn.example.com/live/event_123/master.m3u8",
+  "startsAt": "2026-10-21T20:00:00Z",
+  "endsAt": "2026-10-21T22:00:00Z",
+  "isDvrEnabled": false,
+  "licenseUrl": null,
+  "heartbeatIntervalSeconds": 15
+}
+
+
+
+
+A API deve validar:
+
+• user autenticado, se necessário;
+• entitlement;
+• disponibilidade temporal;
+• geo;
+• estado do evento;
+• se o stream está pronto;
+• política de ads;
+• DRM/signed URL, se aplicável.
+
+──────────
+
+11. Playback states no frontend
+
+O player precisa comportar-se de forma diferente consoante o estado.
+
+text
+scheduled:
+  mostrar countdown
+
+pre_live:
+  mostrar slate ou player com waiting room
+
+live:
+  tocar live stream
+
+ended:
+  mostrar mensagem de fim
+
+replay_ready:
+  tocar VOD replay
+
+failed:
+  mostrar erro operacional
+
+
+
+
+Exemplo de experiência:
+
+text
+Antes:
+  "O evento começa em 15 minutos"
+
+Durante:
+  botão "Ver em direto"
+
+Depois:
+  "Replay disponível em breve"
+
+Mais tarde:
+  "Ver replay"
+
+
+
+
+──────────
+
+12. DVR, start-over e replay
+
+Isto é uma decisão importante.
+
+Sem DVR
+
+O utilizador só vê o momento live.
+
+Vantagens:
+
+• simples;
+• barato;
+• menos storage;
+• menos manipulação de manifesto.
+
+Desvantagens:
+
+• se chega atrasado, perdeu conteúdo.
+
+DVR window
+
+Permite voltar atrás durante o evento.
+
+Exemplo:
+
+text
+DVR window: 30 minutos
+DVR window: 2 horas
+
+
+
+
+Vantagens:
+
+• melhor UX;
+• permite pausar/retroceder.
+
+Desvantagens:
+
+• mais custo;
+• manifestos mais complexos;
+• maior risco de bugs.
+
+Start-over
+
+Permite começar do início enquanto o evento ainda está live.
+
+Vantagens:
+
+• excelente UX.
+
+Desvantagens:
+
+• mais difícil;
+• implica gravação e janela persistente.
+
+Replay / event-to-VOD
+
+Depois do evento, publicas uma versão VOD.
+
+Para projeto pessoal, recomendo:
+
+text
+MVP live:
+  sem DVR
+
+Fase seguinte:
+  gravação automática
+
+Depois:
+  replay VOD
+
+Muito depois:
+  DVR/start-over
+
+
+
+
+──────────
+
+13. Event-to-VOD pipeline
+
+Isto é muito útil: o evento live torna-se um VOD depois.
+
+Pipeline:
+
+text
+Live event starts
+  -> recording enabled
+  -> live stream recorded to storage
+  -> event ends
+  -> recording finalized
+  -> trim head/tail
+  -> remove slates/ad breaks if needed
+  -> transcode/package as VOD
+  -> publish replay
+
+
+
+
+Tabelas:
+
+text
+event_recordings
+  id
+  event_id
+  source_recording_url
+  status
+  duration_seconds
+  trim_start_seconds
+  trim_end_seconds
+  vod_asset_id
+  created_at
+  updated_at
+
+
+
+
+Estados:
+
+text
+recording
+finalizing
+ready_for_trim
+processing_vod
+vod_ready
+failed
+
+
+
+
+Para MVP, podes fazer:
+
+• gravação automática do fornecedor live;
+• download/transfer para storage;
+• processar como VOD normal;
+• publicar manualmente.
+
+Mais tarde, automatizas.
+
+──────────
+
+14. Markers: program start/end e ad breaks
+
+Em workflows profissionais, eventos usam markers para identificar:
+
+• início real do programa;
+• fim real do programa;
+• início/fim de intervalos;
+• início/fim de ads;
+• capítulos;
+• momentos importantes.
+
+O padrão comum em broadcast é SCTE-35 para sinalização de ads e eventos.
+
+Para projeto pessoal, podes simplificar.
+
+MVP
+
+Usa markers manuais no backoffice:
+
+text
+program_start: 00:03:12
+program_end: 01:42:05
+ad_breaks:
+  - start: 00:25:00
+    end: 00:28:00
+  - start: 00:58:00
+    end: 01:02:00
+
+
+
+
+Mais avançado
+
+Recebes markers da fonte live:
+
+text
+SCTE-35 -> encoder/package -> SSAI/ad decisioning -> player tracking
+
+
+
+
+Para replay, os markers ajudam a:
+
+• cortar slate antes/depois;
+• remover intervalos;
+• inserir ads no VOD;
+• criar capítulos;
+• criar highlights.
+
+──────────
+
+15. Ads em live events
+
+Podes ter:
+
+• sem ads;
+• client-side ads;
+• server-side ads;
+• sponsorship/slates;
+• intermission ads;
+• mid-roll live ads via markers.
+
+Para projeto pessoal, eu faria:
+
+Fase inicial
+
+text
+Sem ads live
+
+
+
+
+Depois
+
+text
+Sponsor slate ou imagem/vídeo durante intervalo
+
+
+
+
+Depois
+
+```text
+[9:37 AM]CSAI simples com pre-roll antes do live
+_Muito depois_
+
+```text
+SSAI/DAI com ad markers
+
+
+
+
+Live SSAI é mais complexo que VOD SSAI porque tens:
+
+• manifestos dinâmicos;
+• ad decisions em tempo real;
+• beacons/tracking;
+• compatibilidade com players;
+• fallback se ad não carregar;
+• markers;
+• direitos territoriais;
+• sincronização.
+
+Se o objetivo é nicho/projeto pessoal, não começaria por SSAI live.
+
+──────────
+
+16. DRM em live
+
+No VOD, podes evitar DRM no início.
+Em live premium, a pressão para DRM é maior.
+
+Mas para projeto pessoal:
+
+• se o conteúdo é teu → começa com signed URLs/token CDN;
+• se é conteúdo licenciado/premium → considera DRM;
+• se é PPV → pelo menos signed URLs + entitlement forte.
+
+Proteção mínima:
+
+text
+Playback API valida entitlement
+  -> gera signed playback URL
+  -> URL expira em poucos minutos
+  -> CDN valida token
+  -> player carrega stream
+
+
+
+
+Proteção avançada:
+
+text
+CMAF encrypted
+  -> license server
+  -> Widevine/FairPlay/PlayReady
+  -> player requests license
+
+
+
+
+Para live DRM, tens ainda:
+
+• rotação de chaves;
+• CPIX/SPEKE ou integração equivalente;
+• licença por sessão;
+• regras por device;
+• renovação durante playback;
+• fallback se licença falhar.
+
+Recomendação:
+
+text
+MVP live:
+  signed URLs
+
+Live premium:
+  DRM gerido por fornecedor
+
+Projeto grande:
+  multi-DRM completo
+
+
+
+
+──────────
+
+17. Linear: pipeline completa
+
+Agora a parte de linear.
+
+Um canal linear não é simplesmente um vídeo live. É uma combinação de:
+
+• programação;
+• playout;
+• ingest;
+• encoding;
+• EPG;
+• entitlement;
+• playback;
+• ads;
+• monitoring contínuo;
+• operação 24/7.
+
+Pipeline:
+
+text
+Criar canal
+  -> definir programação
+  -> gerar playlist/playout
+  -> gerar EPG
+  -> iniciar playout
+  -> ingest live stream
+  -> encode ABR
+  -> package HLS/DASH
+  -> origin/CDN
+  -> playback
+  -> monitorização contínua
+
+
+
+
+──────────
+
+18. Tipos de linear
+
+18.1 Linear verdadeiro 24/7
+
+Canal sempre ligado.
+
+text
+24 horas/dia
+7 dias/semana
+com grelha contínua
+
+
+
+
+Muito exigente para projeto pessoal.
+
+18.2 Linear pop-up
+
+Canal temporário.
+
+text
+Canal ativo durante evento/festival/campanha
+
+
+
+
+Muito mais viável.
+
+18.3 FAST channel
+
+Free ad-supported streaming television.
+
+text
+Canal gratuito
+monetização por ads
+programação linear
+
+
+
+
+Interessante para nichos com biblioteca grande de VOD.
+
+18.4 Simulated live
+
+Canal gerado a partir de VODs, mas apresentado como live.
+
+text
+Playlist VOD -> playout -> stream linear
+
+
+
+
+Esta é a opção mais realista para ti.
+
+──────────
+
+19. Linear a partir de VOD: a opção recomendada
+
+Se já tens catálogo VOD, podes criar um canal linear simulado.
+
+Exemplo:
+
+text
+08:00 - Aula 1
+08:30 - Aula 2
+09:00 - Entrevista
+09:45 - Documentário
+10:30 - Trailer / filler
+
+
+
+
+Pipeline:
+
+text
+VOD assets
+  -> scheduler
+  -> playout engine
+  -> linear stream
+  -> HLS live
+  -> CDN
+  -> player
+
+
+
+
+Tecnologias possíveis:
+
+• ferramentas FAST/planning geridas;
+• FFmpeg concat/playout;
+• Liquidsoap;
+• CasparCG;
+• OBS/vMix para playout manual;
+• software playout cloud;
+• serviços como Amagi, Wurl, Frequency, etc. — mais profissionais/caros.
+
+Para projeto pessoal técnico:
+
+text
+PostgreSQL schedule
+  -> Node.js scheduler
+  -> FFmpeg playout
+  -> RTMP/SRT ingest
+  -> live encoder/package
+  -> HLS
+
+
+
+
+Mas atenção: fazer playout robusto é difícil.
+
+──────────
+
+20. Modelo de dados para canais lineares
+
+Tabela linear_channels:
+
+text
+id
+name
+slug
+description
+status
+logo_image
+poster_image
+monetization_type
+entitlement_plan_id
+is_24_7
+timezone
+playback_url
+created_at
+updated_at
+
+
+
+
+Tabela linear_schedule_items:
+
+text
+id
+channel_id
+asset_id
+title
+description
+starts_at
+ends_at
+duration_seconds
+type
+is_live
+created_at
+updated_at
+
+
+
+
+Tabela epg_programs:
+
+text
+id
+channel_id
+external_id
+title
+description
+starts_at
+ends_at
+rating
+genres
+episode_title
+season_number
+episode_number
+image_url
+created_at
+updated_at
+
+
+
+
+Tabela channel_playout_sessions:
+
+```text
+id[9:37 AM]channel_id
+status
+started_at
+ended_at
+current_item_id
+health_status
+last_heartbeat_at
+──────────
+
+_21. EPG: guia de programação_
+
+Se tens linear, precisas de EPG.
+
+Mesmo que seja simples, o utilizador espera ver:
+
+• o que está a dar agora;
+• o que vem a seguir;
+• horários;
+• descrição;
+• imagem;
+• talvez "ver desde início" se existir start-over.
+
+API:
+
+```http
+GET /api/linear/channels
+GET /api/linear/channels/:id/epg?from=&to=
+GET /api/linear/channels/:id/now-next
+
+
+
+
+Resposta now/next:
+
+json
+{
+  "channelId": "channel_1",
+  "now": {
+    "title": "Aula de Mobilidade",
+    "startsAt": "2026-10-21T09:00:00Z",
+    "endsAt": "2026-10-21T09:30:00Z"
+  },
+  "next": {
+    "title": "Treino Funcional",
+    "startsAt": "2026-10-21T09:30:00Z",
+    "endsAt": "2026-10-21T10:00:00Z"
+  }
+}
+
+
+
+
+No frontend:
+
+text
+Live TV
+  -> Channel list
+  -> Now/Next
+  -> EPG grid
+  -> Watch channel
+
+
+
+
+Para MVP, não precisas de uma grelha tipo TV completa. Um simples “now/next” chega.
+
+──────────
+
+22. Playout
+
+O playout é o componente que transforma programação em sinal contínuo.
+
+Responsabilidades:
+
+• tocar assets na ordem certa;
+• inserir fillers/slates;
+• respeitar horários;
+• normalizar áudio;
+• lidar com gaps;
+• transicionar entre programas;
+• talvez inserir graphics/bugs;
+• enviar output para encoder.
+
+MVP manual
+
+text
+OBS/vMix
+  -> playlist manual
+  -> RTMP para encoder
+
+
+
+
+Simples, mas operacional.
+
+MVP automatizado simples
+
+text
+Scheduler
+  -> FFmpeg concat
+  -> RTMP/SRT output
+
+
+
+
+Exemplo conceptual com FFmpeg:
+
+bash
+ffmpeg -re -f concat -safe 0 -i playlist.txt \
+  -c:v libx264 -preset veryfast -b:v 3000k \
+  -c:a aac -b:a 128k \
+  -f flv rtmp://live.example.com/channel/streamkey
+
+
+
+
+Mas para funcionar bem, os inputs devem ter:
+
+• mesma resolução;
+• mesmo framerate;
+• mesmo codec;
+• mesmo áudio;
+• durações validadas.
+
+Caso contrário, vais ter que re-encode tudo.
+
+Mais robusto
+
+• Liquidsoap para programação contínua;
+• CasparCG para playout broadcast-like;
+• cloud playout provider.
+
+──────────
+
+23. Linear com ads
+
+Para FAST/AVOD linear, ads são centrais.
+
+Tens duas abordagens:
+
+23.1 Ads como parte do playout
+
+Inseres ficheiros de ads/fillers diretamente na playlist.
+
+Vantagens:
+
+• simples;
+• funciona com qualquer player.
+
+Desvantagens:
+
+• não há targeting;
+• monetização limitada;
+• tracking fraco.
+
+23.2 DAI/SSAI com markers
+
+O canal envia markers de ad break.
+
+Pipeline:
+
+text
+Playout
+  -> SCTE/ad marker
+  -> encoder/package
+  -> SSAI service
+  -> ad decision
+  -> manifest personalizado
+  -> player
+  -> tracking
+
+
+
+
+Vantagens:
+
+• targeting;
+• monetização real;
+• experiência profissional.
+
+Desvantagens:
+
+• muito complexo;
+• precisa de ad server;
+• tracking e compliance;
+• maior custo.
+
+Para projeto pessoal:
+
+text
+Fase 1:
+  fillers/sponsor spots na playlist
+
+Fase 2:
+  CSAI pre-roll ao entrar no canal
+
+Fase 3:
+  SSAI/DAI só se houver escala
+
+
+
+
+──────────
+
+24. Entitlements para live/linear
+
+O teu modelo de entitlement precisa suportar conteúdo temporal.
+
+Exemplos:
+
+text
+free live event
+svod live event
+ppv live event
+subscriber-only linear channel
+free ad-supported channel
+
+
+
+
+Tabela entitlements pode continuar igual, mas precisas de regras adicionais.
+
+text
+if contentType == vod:
+  validate asset entitlement
+
+if contentType == live_event:
+  validate event entitlement
+  validate time window
+  validate event status
+
+if contentType == linear_channel:
+  validate channel entitlement
+  validate geo
+
+
+
+
+Para PPV:
+
+text
+event_purchases
+  id
+  user_id
+  event_id
+  payment_id
+  status
+  valid_from
+  valid_until
+
+
+
+
+Playback policy:
+
+text
+free:
+  allow
+
+svod:
+  require active subscription
+
+ppv:
+  require event purchase
+
+avod:
+  allow but require ad flow
+
+geo_blocked:
+  deny with friendly message
+
+
+
+
+──────────
+
+25. APIs novas
+
+Live events
+
+```http
+GET /api/live-events
+GET /api/live-events/:slug
+POST /api/live-events/:id/playback
+POST /api/admin/live-events
+PATCH /api/admin/live-events/:id[9:37 AM]POST /api/admin/live-events/:id/schedule
+POST /api/admin/live-events/:id/start-test
+POST /api/admin/live-events/:id/publish
+POST /api/admin/live-events/:id/end
+_Linear_
+
+```http
+GET /api/linear/channels
+GET /api/linear/channels/:slug
+GET /api/linear/channels/:id/now-next
+GET /api/linear/channels/:id/epg
+POST /api/linear/channels/:id/playback
+
+
+
+
+Admin linear
+
+http
+POST /api/admin/channels
+PATCH /api/admin/channels/:id
+POST /api/admin/channels/:id/schedule
+POST /api/admin/channels/:id/playout/start
+POST /api/admin/channels/:id/playout/stop
+
+
+
+
+Health
+
+http
+GET /api/admin/live-events/:id/health
+GET /api/admin/channels/:id/health
+
+
+
+
+──────────
+
+26. Health monitoring live
+
+Com VOD, monitorizas qualidade de playback.
+Com live, tens também de monitorizar a origem.
+
+Métricas essenciais:
+
+Ingest
+
+• input online/offline;
+• bitrate de entrada;
+• packet loss;
+• dropped frames;
+• audio presence;
+• video presence;
+• timestamp drift;
+• stream uptime.
+
+Encoder
+
+• encoder running;
+• CPU/memory;
+• output bitrate;
+• renditions ativas;
+• encoding errors;
+• segment generation delay.
+
+Packaging/origin
+
+• manifest atualizado;
+• último segmento gerado;
+• segment age;
+• origin errors;
+• DRM/key errors.
+
+CDN
+
+• cache hit ratio;
+• 4xx/5xx;
+• egress;
+• latency;
+• regional errors.
+
+Player
+
+• startup time;
+• rebuffering;
+• fatal errors;
+• live latency;
+• dropped frames;
+• bitrate switches;
+• concurrent viewers.
+
+Para live, uma métrica crítica é:
+
+text
+time_since_last_segment
+
+
+
+
+Se o último segmento tem mais de X segundos, provavelmente o stream morreu.
+
+──────────
+
+27. Alerting
+
+Precisas de alertas simples.
+
+Exemplos:
+
+text
+Evento começa em 30 min e ingest está offline
+
+Evento live sem segmentos novos há 20s
+
+Encoder caiu
+
+CDN 5xx acima de threshold
+
+Playback error rate > 5%
+
+Sem áudio detetado
+
+Bitrate de entrada abaixo do esperado
+
+Recording failed
+
+
+
+
+Ferramentas:
+
+• Sentry para app/backend errors;
+• Grafana/Prometheus para infra;
+• provider dashboards se usares serviço gerido;
+• UptimeRobot/Better Stack para endpoints;
+• logs estruturados;
+• alertas Slack/email.
+
+──────────
+
+28. Operação de evento live: runbook
+
+Para cada evento, deves ter um checklist.
+
+Antes do evento — T-7 dias
+
+• criar evento no admin;
+• definir metadata;
+• definir imagem;
+• confirmar horário/timezone;
+• confirmar monetização;
+• configurar source/stream key;
+• confirmar quem opera;
+• testar player;
+• testar entitlement.
+
+T-24 horas
+
+• teste completo de ingest;
+• validar áudio/vídeo;
+• validar bitrate;
+• validar playback em Chrome/Safari/mobile;
+• validar fallback slate;
+• validar gravação se houver replay;
+• validar analytics.
+
+T-30 minutos
+
+• fonte ligada;
+• encoder ativo;
+• segmentos a ser gerados;
+• player funciona;
+• monitorização aberta;
+• operador pronto.
+
+Durante
+
+• monitorizar ingest;
+• monitorizar player errors;
+• monitorizar CDN;
+• acompanhar chat/support, se houver;
+• registar incidentes.
+
+Depois
+
+• terminar evento;
+• confirmar recording;
+• iniciar event-to-VOD;
+• atualizar estado;
+• publicar replay;
+• rever métricas.
+
+──────────
+
+29. Frontend: experiência live/linear
+
+Novas páginas:
+
+text
+/live
+  lista de eventos
+
+/live/:slug
+  detalhe do evento
+
+/watch/live/:id
+  player live
+
+/tv
+  lista de canais
+
+/tv/:channelSlug
+  player linear + now/next
+
+/tv/guide
+  EPG simples
+
+
+
+
+Componentes:
+
+text
+LiveEventCard
+LiveCountdown
+LivePlayer
+EventStatusBadge
+NowNextRail
+ChannelCard
+EPGGrid
+LiveErrorMessage
+ReplayAvailableCTA
+
+
+
+
+Estados UX:
+
+text
+Scheduled:
+  countdown + reminder
+
+Pre-live:
+  waiting room
+
+Live:
+  player + live badge
+
+Ended:
+  replay soon
+
+Replay:
+  watch replay
+
+
+
+
+──────────
+
+30. Player para live/linear
+
+Se usares HLS:
+
+• Video.js;
+• hls.js;
+• Shaka Player.
+
+Para live simples:
+
+text
+Video.js + HLS
+
+
+
+
+Para live + DRM/DASH/futuro:
+
+text
+Shaka Player
+
+
+
+
+Tens de suportar:
+
+• live manifest reload;
+• recovery se stream falhar;
+• live edge;
+• reconnection;
+• audio/subtitle tracks;[9:37 AM]• analytics;
+• entitlement refresh, se sessão longa.
+
+Player config útil:
+
+text
+autoStart: false/true
+lowLatencyMode: optional
+liveSyncDuration: X
+retry manifest load
+retry segment load
+heartbeat every 15s
+
+
+
+
+──────────
+
+31. Linear: start-over e catch-up
+
+Nice-to-have avançado.
+
+Start-over
+
+Permite começar um programa linear desde o início.
+
+Precisas de:
+
+• gravação contínua do canal;
+• mapping do EPG para offsets;
+• playback VOD-like;
+• direitos que permitam start-over.
+
+Catch-up
+
+Programas recentes ficam disponíveis por X dias.
+
+text
+Canal linear
+  -> gravação contínua
+  -> split por programas EPG
+  -> VOD catch-up assets
+  -> catálogo
+
+
+
+
+Isto aproxima linear de VOD.
+
+Para projeto pessoal:
+
+text
+Não fazer no início.
+Fazer primeiro replay manual.
+Depois automatizar catch-up.
+
+
+
+
+──────────
+
+32. Relação entre live event e replay VOD
+
+Isto é importante para produto.
+
+Podes ter:
+
+text
+Live event page
+  antes: countdown
+  durante: live player
+  depois: replay
+
+
+
+
+Ou podes criar um novo asset VOD.
+
+Modelo recomendado:
+
+text
+live_event
+  -> replay_asset_id
+
+
+
+
+Assim preservas:
+
+• analytics live;
+• analytics replay;
+• metadata original;
+• histórico do evento;
+• comentários/chat, se houver;
+• monetização separada.
+
+──────────
+
+33. Geo-blocking e direitos
+
+Live/linear tendem a ter mais restrições.
+
+Mesmo num nicho, considera:
+
+• países onde o evento pode ser visto;
+• direitos musicais;
+• convidados/participantes;
+• conteúdo desportivo;
+• gravação/replay permitido ou não;
+• duração de disponibilidade;
+• ads diferentes por território.
+
+Implementação simples:
+
+text
+geo_allowed_countries: ["PT", "BR"]
+
+
+
+
+No playback:
+
+text
+if user_country not in allowed:
+  deny playback
+
+
+
+
+Para precisão, usa um serviço de IP geolocation.
+
+──────────
+
+34. Capacidade e concorrência
+
+Live tem picos fortes.
+
+No VOD, os views distribuem-se.
+No live, todos entram ao mesmo tempo.
+
+Tens de pensar em:
+
+• concurrent viewers;
+• CDN egress;
+• manifest requests;
+• token generation;
+• player startup storm;
+• chat, se houver;
+• payment spikes para PPV.
+
+Exemplo:
+
+text
+Evento começa às 20:00
+80% dos viewers carregam play entre 19:58 e 20:02
+
+
+
+
+Mitigações:
+
+• CDN forte;
+• manifest cache com TTL adequado;
+• backend não servir segmentos;
+• pré-aquecer player/page;
+• gerar signed URLs antes, se possível;
+• waiting room;
+• não fazer chamadas backend desnecessárias no início.
+
+──────────
+
+35. Custos adicionais
+
+Live/linear adicionam custos que VOD não tem.
+
+Eventos live
+
+• encoder por hora;
+• ingest;
+• packaging/origin live;
+• CDN egress;
+• recording storage;
+• operação/suporte;
+• eventual DRM;
+• eventual SSAI.
+
+Linear
+
+• playout 24/7;
+• encoder 24/7;
+• origin live 24/7;
+• monitoring 24/7;
+• CDN egress contínuo;
+• EPG management;
+• ads/ad ops, se FAST.
+
+Linear 24/7 é caro porque mesmo com poucos viewers tens infraestrutura sempre ativa.
+
+Por isso:
+
+text
+Eventos live ocasionais:
+  viáveis
+
+Linear pop-up:
+  viável com cuidado
+
+Linear 24/7:
+  só com razão comercial forte
+
+
+
+
+──────────
+
+36. Stack recomendada para projeto pessoal com live
+
+Se eu fosse adicionar live ao MVP anterior, escolheria:
+
+Base VOD
+
+• Next.js;
+• Supabase/Postgres;
+• Stripe;
+• Cloudflare R2/S3;
+• CDN;
+• Video.js/Shaka;
+• PostHog/Sentry.
+
+Live managed
+
+• Mux Live, Cloudflare Stream Live, AWS MediaLive/MediaPackage, Vimeo Live ou equivalente;
+• RTMP ingest para começar;
+• HLS output;
+• recording enabled para replay.
+
+Backend
+
+• tabela de eventos;
+• playback API;
+• entitlement;
+• webhook do fornecedor live;
+• event status sync;
+• recording-to-VOD job.
+
+Player
+
+• Video.js/hls.js para HLS;
+• Shaka se quiseres DASH/DRM.
+
+──────────
+
+37. Stack recomendada para linear simples
+
+Para linear pop-up/simulated live:
+
+Opção mais simples
+
+text
+Playlist manual no OBS/vMix
+  -> RTMP para fornecedor live
+  -> HLS
+  -> app
+
+
+
+
+Boa para validar.
+
+Opção semi-automatizada
+
+```text
+Postgres schedule
+  -> scheduler Node.js
+  -> FFmpeg playout[9:37 AM]-> RTMP/SRT
+  -> live provider
+  -> HLS
+Boa para aprendizagem, mas mais frágil.
+
+_Opção gerida/profissional_
+
+```text
+Cloud playout provider
+  -> HLS/FAST channel
+  -> app
+
+
+
+
+Boa se houver orçamento.
+
+──────────
+
+38. Roadmap recomendado para adicionar live/linear
+
+Fase L0 — Prova live técnica
+
+Objetivo:
+
+text
+OBS -> RTMP -> HLS -> player
+
+
+
+
+Entregáveis:
+
+• criar canal live num provider;
+• obter stream key;
+• transmitir via OBS;
+• tocar HLS na tua app;
+• medir latência.
+
+Critério de sucesso:
+
+• live toca em Chrome/Safari/mobile;
+• tolera refresh;
+• player recupera de pequenos erros.
+
+Fase L1 — Live event no produto
+
+Entregáveis:
+
+• tabela live_events;
+• página de evento;
+• countdown;
+• playback API live;
+• entitlement;
+• estado scheduled/live/ended.
+
+Critério de sucesso:
+
+• consegues criar e publicar um evento real.
+
+Fase L2 — Operação e monitoring
+
+Entregáveis:
+
+• ingest health;
+• alertas;
+• dashboard live;
+• checklist operacional;
+• fallback slate.
+
+Critério de sucesso:
+
+• consegues operar evento sem estar às cegas.
+
+Fase L3 — Replay
+
+Entregáveis:
+
+• recording;
+• event-to-VOD;
+• trim manual;
+• publicar replay.
+
+Critério de sucesso:
+
+• evento fica disponível como VOD depois.
+
+Fase L4 — Linear pop-up
+
+Entregáveis:
+
+• canal temporário;
+• programação simples;
+• now/next;
+• player linear.
+
+Critério de sucesso:
+
+• tens um canal com grelha básica durante algumas horas/dias.
+
+Fase L5 — Simulated live automático
+
+Entregáveis:
+
+• scheduler;
+• playout;
+• EPG;
+• fillers;
+• monitoring contínuo.
+
+Critério de sucesso:
+
+• canal corre sem intervenção constante.
+
+Fase L6 — Ads/DRM avançado
+
+Entregáveis:
+
+• DAI/SSAI;
+• ad markers;
+• DRM;
+• start-over/catch-up.
+
+Critério de sucesso:
+
+• canal/eventos monetizados profissionalmente.
+
+──────────
+
+39. O que eu não faria no início
+
+Eu evitaria:
+
+• linear 24/7 logo no início;
+• SSAI live no MVP;
+• multi-DRM live;
+• baixa latência extrema;
+• multi-region failover próprio;
+• EPG complexo;
+• app TV para live;
+• chat em tempo real se ainda não tens live estável;
+• PPV antes de teres confiança operacional.
+
+──────────
+
+40. O MVP live mais sensato
+
+Se quiseres adicionar live como nice-to-have, eu faria este MVP:
+
+text
+Next.js app
+Supabase/Postgres
+Stripe/SVOD entitlement
+Managed live provider
+RTMP ingest
+HLS live output
+Video.js/hls.js player
+Live events table
+Countdown page
+Playback API
+Signed playback URL, se possível
+Recording enabled
+Manual replay publication
+Sentry/PostHog
+Basic health dashboard
+
+
+
+
+Funcionalidades:
+
+• criar evento;
+• publicar evento;
+• transmitir via OBS;
+• user autenticado vê live;
+• evento termina;
+• replay é publicado como VOD.
+
+Isto é realista.
+
+──────────
+
+41. MVP linear mais sensato
+
+Para linear, eu faria só depois do live event funcionar.
+
+MVP:
+
+text
+1 canal pop-up
+programação manual
+OBS/vMix ou FFmpeg playout
+RTMP para provider
+HLS na app
+Now/Next básico
+sem DVR
+sem catch-up
+sem SSAI
+
+
+
+
+Se funcionar e houver uso, evoluis para:
+
+• EPG real;
+• schedule automático;
+• simulated live a partir de VOD;
+• FAST/ads;
+• catch-up.
+
+──────────
+
+42. Arquitetura final recomendada por fases
+
+text
+Fase 1 - VOD
+  asset upload
+  encode/package
+  catalog
+  playback
+
+Fase 2 - SVOD/AVOD
+  auth
+  Stripe
+  entitlements
+  ads simples
+
+Fase 3 - Live events
+  event metadata
+  RTMP ingest
+  HLS live
+  playback API
+  monitoring
+
+Fase 4 - Replay
+  recording
+  trim
+  VOD publication
+
+Fase 5 - Linear pop-up
+  channel metadata
+  schedule
+  playout
+  EPG now/next
+
+Fase 6 - Advanced live/linear
+  DRM
+  SSAI
+  start-over
+  catch-up
+  low latency
+  redundancy
+
+
+
+
+──────────
+
+43. Conclusão prática
+
+Para um projeto pessoal/nicho, a ordem correta seria:
+
+text
+1. Provar que o nicho quer ver VOD.
+2. Provar que alguns users pagam ou aceitam ads.
+3. Fazer um primeiro live event simples.
+4. Transformar esse live em replay VOD.
+5. Criar um canal pop-up com programação.
+6. Só depois pensar em linear 24/7.
+
+
+
+
+A tua plataforma deve continuar a ser VOD-first.
+[9:37 AM]Live events podem ser um excelente diferencial se o nicho tiver:
+
+• comunidade;
+• momentos em direto;
+• aulas;
+• premieres;
+• Q&A;
+• eventos pagos;
+• lançamentos;
+• criadores/instrutores.
+
+Linear só faz sentido se tiveres:
+
+• biblioteca grande;
+• curadoria editorial forte;
+• audiência que gosta de “lean-back experience”;
+• modelo AVOD/FAST;
+• capacidade operacional.
+
+A minha recomendação final:
+
+text
+Nice-to-have prioritário:
+  eventos live ocasionais com replay
+
+Nice-to-have secundário:
+  linear pop-up / simulated live
+
+Evitar até haver escala:
+  linear 24/7 profissional
+  SSAI live
+  multi-DRM live
+  start-over/catch-up complexos
+
+
+
+
+Se quiseres, posso a seguir criar a Parte 3 com um plano de implementação mesmo técnico, incluindo schema SQL para live_events, linear_channels, epg_programs, endpoints, exemplos de integração com um fornecedor live genérico, e fluxo OBS -> RTMP -> HLS -> player.
+──────────
+
+###
+
+Vitor Carvalho:
+em termos de vista para os utilizadores finais, quais as recomendaçoes que fazes de boas praticas e ui/ux? de todas as areas e vistas que recomendas?
+
+Resposta:
+Claro, Vitor. Para uma app de streaming de nicho, eu pensaria a UI/UX a partir de uma regra simples:
+
+A experiência deve ajudar o utilizador a responder rapidamente a três perguntas:
+ “O que posso ver?”, “Porque é que isto é relevante para mim?” e “Como começo ou continuo a ver sem fricção?”
+
+
+
+Com base no que encontrei nas fontes disponíveis sobre discovery, personalization, playback, commerce e viewing experience, há alguns princípios fortes:
+
+• Os utilizadores valorizam re-engagement: voltar rapidamente ao que estavam a ver.
+• Valorizam taste: encontrar mais conteúdo parecido com o que gostam.
+• Valorizam social proof: saber o que é popular, recomendado ou aclamado.
+• Valorizam catalog strength: perceber o valor único do catálogo.
+• Querem perceber porque recebem certas recomendações.
+• As decisões de visualização são influenciadas por tempo disponível, género, gosto e mood.
+• Para avaliar conteúdo VOD, os sinais mais úteis tendem a ser: trailer, preview/clip, título, género, sinopse e mood.
+• Funcionalidades como search, recommendations, continue watching, watchlist e detail pages com boa metadata são consideradas core numa experiência de streaming.
+
+Abaixo vai um guia bastante completo, por área e por vista.
+
+──────────
+Manual de UI/UX para uma app de streaming VOD/SVOD/AVOD, com live/linear como nice-to-have
+
+1. Princípios-base da experiência
+
+1.1 Reduzir o tempo até ao primeiro play
+
+O objetivo principal da app não é mostrar muitas opções. É fazer com que o utilizador encontre algo relevante e carregue play.
+
+Boas práticas:
+
+• Ter sempre um caminho rápido para retomar conteúdo.
+• Evitar homepage caótica.
+• Não obrigar login cedo demais, exceto quando o conteúdo é pago.
+• Ter CTAs claros: Ver agora, Continuar, Adicionar à lista, Subscrever.
+• Minimizar passos entre detalhe e playback.
+• Manter o player rápido, estável e previsível.
+
+Métrica importante:
+
+text
+app open -> first content click -> playback start -> first frame
+
+
+
+
+Se este percurso for lento ou confuso, a experiência falha.
+
+──────────
+1.2 Organizar a experiência por necessidades do utilizador
+
+Eu estruturaria a app em torno de quatro necessidades.
+
+Re-engagement
+
+“Quero voltar rapidamente ao que estava a ver.”
+
+
+
+Exemplos:
+
+• Continue Watching
+• Watch History
+• Up Next
+• New episode available
+• Saved / Watchlist
+• Recently watched
+
+Esta área deve aparecer muito cedo na homepage para utilizadores autenticados.
+
+Taste
+
+“Quero mais coisas parecidas com o que gosto.”
+
+
+
+Exemplos:
+
+• Porque viste X
+• Mais como X
+• Recomendado para ti
+• Conteúdo por mood
+• Conteúdo por tema
+• Conteúdo por criador/instrutor/ator/marca
+
+Importante: explicar minimamente o motivo da recomendação.
+
+Exemplos de bons títulos de rails:
+
+text
+Porque viste "Documentário X"
+Mais aulas de mobilidade
+Filmes curtos para ver hoje
+Conteúdo para relaxar
+Escolhas para principiantes
+
+
+
+
+Social proof
+
+“Quero confiança para escolher.”
+
+
+
+Exemplos:
+
+• Popular agora
+• Mais vistos esta semana
+• Tendências na comunidade
+• Recomendados pela equipa editorial
+• Premiados / aclamados
+• Top 10 do nicho
+
+Isto é especialmente importante quando o utilizador ainda não conhece bem o catálogo.
+Catalog strength
+
+“Quero perceber porque vale a pena usar ou pagar esta app.”
+
+
+
+Exemplos:
+
+• Exclusivos
+• Novidades
+• A sair em breve
+• Coleções editoriais
+• Conteúdo premium
+• Live / eventos futuros, se existirem
+• Canais temáticos, se houver linear
+
+Esta dimensão ajuda a justificar subscrição.
+
+──────────
+
+2. Estrutura geral da app
+
+Para um MVP de streaming, eu recomendaria estas áreas visíveis para utilizadores finais:
+
+text
+Home
+Browse / Explorar
+Search
+Detail Page
+Player
+My List / Watchlist
+Continue Watching
+Account
+Subscription / Billing
+Login / Signup
+Live Events, nice-to-have
+Linear / TV Guide, nice-to-have
+Help / Support
+
+
+
+
+Se for mobile-first, podes usar navegação inferior:
+
+text
+Home
+Search
+My List
+Account
+[9:47 AM]Se for web/TV, podes usar navegação superior/lateral:
+
+text
+Home
+Explore
+Live
+My List
+Search
+Account
+
+
+
+
+Para MVP, eu manteria simples:
+
+text
+Home
+Search
+My List
+Account
+
+
+
+
+E usaria Browse dentro da Home ou Search.
+
+──────────
+
+3. Home Page
+
+A homepage é a vista mais importante depois do player.
+
+3.1 Objetivo da Home
+
+A Home deve:
+
+• ajudar o utilizador a retomar conteúdo;
+• promover conteúdo novo ou prioritário;
+• explicar o valor do catálogo;
+• permitir descoberta rápida;
+• adaptar-se ao utilizador sempre que possível.
+
+Não deve ser apenas uma montra aleatória.
+
+──────────
+
+3.2 Estrutura recomendada da Home
+
+Para utilizador autenticado:
+
+text
+Hero / Featured
+Continue Watching
+Recommended for You
+Because You Watched...
+New Releases
+Popular / Trending
+Editorial Collections
+Genres / Categories
+Short Content
+My List
+
+
+
+
+Para utilizador anónimo:
+
+text
+Hero / Featured
+Start Here / Best of the Platform
+Popular
+Free to Watch
+New Releases
+Categories
+Why Subscribe / Value Proposition
+
+
+
+
+Para SVOD:
+
+text
+Hero
+Continue Watching
+New on the Service
+Exclusives
+Recommended
+Popular
+Collections
+
+
+
+
+Para AVOD:
+
+text
+Hero
+Continue Watching
+Free to Watch
+Trending
+Short Videos
+Sponsored / Featured
+Categories
+
+
+
+
+Para nicho educativo/fitness:
+
+text
+Continue Learning / Continue Training
+Today's Recommendation
+Beginner Friendly
+Short Sessions
+Popular Courses
+By Topic
+By Instructor
+Saved
+
+
+
+
+──────────
+3.3 Hero area
+
+O Hero deve ser usado com cuidado.
+
+Boas práticas:
+
+• Mostrar um conteúdo editorialmente importante ou altamente relevante.
+• Ter um CTA principal claro: Ver agora, Continuar, Ver trailer.
+• Mostrar informação suficiente, mas não excessiva.
+• Evitar carrosséis automáticos agressivos.
+• Se houver autoplay de trailer, deve ser silencioso por defeito e respeitar preferências do utilizador.
+• Em mobile, evitar hero demasiado alto que empurre tudo para baixo.
+
+Conteúdo mínimo no hero:
+
+text
+Título
+Imagem forte
+Descrição curta
+Género / categoria
+Duração ou número de episódios
+CTA principal
+CTA secundário
+
+
+
+
+Exemplo:
+
+text
+[Imagem]
+Documentário X
+Uma viagem curta sobre...
+45 min · Documentário · Novo
+
+[Ver agora] [Adicionar à lista]
+
+
+
+
+──────────
+
+3.4 Rails / carousels
+
+Rails são fundamentais numa experiência streaming, mas devem ter propósito.
+
+Bons tipos de rails:
+
+text
+Continue Watching
+Because You Watched...
+New Releases
+Popular Now
+Short Episodes
+Editor's Picks
+Beginner Friendly
+Recently Added
+Leaving Soon
+Your Watchlist
+Top Rated
+Live Soon
+
+
+
+
+Más práticas:
+
+• Rails genéricos demais: “Recommended”, “More”, “Content”.
+• Demasiados rails antes de qualquer valor claro.
+• Rails repetidos com o mesmo conteúdo.
+• Títulos que não explicam o critério.
+• Rails horizontais infinitas sem hierarquia.
+
+Boa prática: cada rail deve responder a uma intenção.
+
+Exemplo:
+
+text
+"Continuar a ver"
+Intenção: retomar.
+
+"Porque viste X"
+Intenção: descobrir algo semelhante.
+
+"Popular esta semana"
+Intenção: social proof.
+
+"Novidades"
+Intenção: valor da subscrição.
+
+"Aulas de menos de 20 minutos"
+Intenção: tempo disponível.
+
+
+
+
+──────────
+3.5 Ordem recomendada dos rails
+
+Para utilizador conhecido:
+
+text
+1. Continue Watching
+2. Up Next / New Episodes
+3. Because You Watched...
+4. Recommended for You
+5. New Releases
+6. Popular
+7. Editorial Collections
+8. Categories
+
+
+
+
+Para utilizador novo:
+
+text
+1. Featured / Start Here
+2. Popular
+3. Best of the Catalog
+4. New Releases
+5. Categories
+6. Free Samples
+7. Subscribe CTA
+
+
+
+
+Para catálogo pequeno:
+
+text
+1. Featured
+2. Continue Watching
+3. Collections
+4. Latest
+5. Categories
+6. All Content
+
+
+
+
+Num catálogo pequeno, evita fingir que há personalização sofisticada. Curadoria editorial funciona melhor.
+
+──────────
+
+4. Browse / Explorar
+
+4.1 Objetivo
+
+Browse serve para exploração mais deliberada.
+
+A Home responde a:
+
+“O que devo ver agora?”
+
+
+
+Browse responde a:
+
+“Quero explorar por mim.”
+
+
+
+──────────
+4.2 Estrutura
+
+Recomendo filtros simples:
+[9:47 AM]text
+Categoria
+Género
+Duração
+Ano
+Popularidade
+Mais recentes
+Nível, se for educativo/fitness
+Mood
+Idioma
+Formato
+
+
+
+
+Para nicho, os filtros devem refletir o comportamento real.
+
+Exemplo para fitness:
+
+text
+Duração
+Nível
+Parte do corpo
+Equipamento
+Objetivo
+Instrutor
+Intensidade
+
+
+
+
+Exemplo para cinema independente:
+
+text
+Género
+País
+Ano
+Duração
+Festival
+Realizador
+Idioma
+
+
+
+
+Exemplo para educação:
+
+text
+Tema
+Nível
+Duração
+Instrutor
+Curso
+Formato
+Certificado
+
+
+
+
+──────────
+
+4.3 Boas práticas
+
+• Não esconder todos os filtros atrás de menus complicados.
+• Mostrar resultados imediatamente.
+• Permitir limpar filtros facilmente.
+• Mostrar contagem de resultados, se útil.
+• Usar chips de filtro.
+• Guardar preferências implicitamente se fizer sentido.
+• Evitar taxonomias demasiado complexas no início.
+
+Exemplo:
+
+text
+Explorar
+
+[Todos] [Documentários] [Aulas] [Séries] [Curtos]
+
+Duração:
+[<10 min] [10-20 min] [20-40 min] [40+]
+
+Nível:
+[Iniciante] [Intermédio] [Avançado]
+
+
+
+
+──────────
+
+5. Search
+
+Search é uma funcionalidade core.
+
+5.1 Objetivo
+
+Search deve servir dois tipos de utilizadores:
+
+• quem sabe exatamente o que procura;
+• quem tem uma intenção vaga.
+
+Exemplos:
+
+text
+"yoga"
+"treino 20 minutos"
+"documentários sobre música"
+"conteúdo para relaxar"
+"aulas para principiantes"
+
+
+
+
+──────────
+
+5.2 UI recomendada
+
+A vista de Search deve ter:
+
+text
+Campo de pesquisa
+Sugestões recentes
+Sugestões populares
+Resultados agrupados
+Filtros simples
+Estado vazio útil
+
+
+
+
+Antes de pesquisar:
+
+text
+Search
+
+Pesquisas populares:
+[yoga] [mobilidade] [documentários] [curtos]
+
+Categorias:
+[Fitness] [Música] [Cinema] [Educação]
+
+
+
+
+Durante a pesquisa:
+
+text
+Resultados para "yoga"
+
+Top Results
+Aulas
+Séries
+Instrutores
+Coleções
+
+
+
+
+──────────
+
+5.3 Boas práticas
+
+• Search deve tolerar erros ortográficos.
+• Deve pesquisar título, descrição, tags, pessoas, categorias.
+• Deve devolver algo útil mesmo com termos genéricos.
+• Deve ter estado vazio com alternativas.
+• Deve mostrar thumbnails fortes.
+• Deve permitir continuar a pesquisa sem perder contexto.
+
+Estado vazio bom:
+
+text
+Não encontrámos resultados para "xpto".
+
+Tenta:
+• verificar a ortografia
+• pesquisar por género
+• pesquisar por instrutor
+• explorar categorias populares
+
+
+
+
+Estado vazio mau:
+
+text
+No results.
+
+
+
+
+──────────
+6. Content Detail Page / PDP
+
+A detail page é onde o utilizador decide se vai ver.
+
+6.1 Objetivo
+
+A detail page deve reduzir incerteza.
+
+Perguntas que deve responder:
+
+text
+O que é isto?
+É para mim?
+Quanto tempo demora?
+Está incluído no meu plano?
+Posso ver trailer?
+Já comecei isto?
+Há episódios?
+Há conteúdos parecidos?
+
+
+
+
+──────────
+
+6.2 Informação essencial
+
+Para VOD:
+
+text
+Título
+Imagem hero/poster
+Descrição curta
+Descrição longa, opcional
+Duração
+Ano
+Género/categoria
+Classificação etária, se aplicável
+Idioma/legendas
+CTA principal
+CTA secundário
+Trailer/preview
+Estado de progresso
+Metadata contextual
+Conteúdo relacionado
+
+
+
+
+Para séries:
+
+text
+Temporadas
+Episódios
+Progresso por episódio
+Próximo episódio
+Descrição de episódio
+
+
+
+
+Para aulas/cursos:
+
+text
+Nível
+Duração
+Instrutor
+Material necessário
+Objetivo
+Módulos/aulas
+Progresso
+
+
+
+
+Para live event:
+
+text
+Data/hora
+Countdown
+Estado: agendado/live/terminado
+Duração estimada
+Replay disponível ou não
+CTA: lembrar-me / assistir
+
+
+
+
+──────────
+6.3 Ordem recomendada
+
+text
+Hero area
+CTA principal
+Metadata curta
+Descrição
+Trailer / preview
+Episodes, se aplicável
+More like this
+Details técnicos / legais
+
+
+
+
+Exemplo:
+
+text
+Título do Conteúdo
+
+45 min · Documentário · 2026 · PT/EN
+Uma descrição curta e clara.
+
+[Ver agora] [Trailer] [Adicionar à lista]
+
+Porque podes gostar:
+• Tema semelhante ao que viste
+• Popular na comunidade
+• Recomendado pela equipa
+
+
+
+
+──────────
+
+6.4 CTAs
+
+O CTA principal deve mudar consoante o estado.
+
+```text
+Nunca viu:
+[Ver agora]
+
+Parcialmente visto:
+[Continuar aos 12:34]
+
+Com trailer:
+[Ver trailer][9:47 AM]Bloqueado por subscrição:
+[Subscrever para ver]
+
+Live agendado:
+[Lembrar-me]
+
+Live a decorrer:
+[Ver em direto]
+
+Evento terminado com replay:
+[Ver replay]
+Evita múltiplos CTAs com o mesmo peso visual.
+
+──────────
+
+*6.5 Trailer e preview*
+
+As fontes indicam que trailers e previews são sinais muito úteis para avaliar VOD.
+
+Recomendação:
+
+• Se tiveres trailer, coloca-o visível.
+• Em mobile, permite preview inline ou botão claro.
+• Em TV, preview ao focar pode funcionar, mas deve ser controlado.
+• Evita som automático.
+• Dá opção de desligar autoplay.
+
+──────────
+
+*7. Cards de conteúdo*
+
+Os cards são o átomo principal da experiência.
+
+*7.1 Conteúdo do card*
+
+Card mínimo:
+
+```text
+Imagem
+Título
+Progress bar, se aplicável
+Badge, se necessário
+
+
+
+
+Card enriquecido:
+
+text
+Imagem
+Título
+Duração
+Género
+Badge: Novo / Live / Premium / Grátis
+Progresso
+CTA no hover/focus
+
+
+
+
+──────────
+7.2 Boas práticas
+
+• Imagens consistentes por proporção.
+• Títulos legíveis.
+• Progress bar para continue watching.
+• Badge “Novo” usado com moderação.
+• Badge “Premium” ou “Incluído” para evitar frustração.
+• Hover/focus com ações rápidas em web/TV.
+• Em mobile, evitar overlays demasiado pequenos.
+
+Ações rápidas úteis:
+
+text
+Play
+Add to Watchlist
+More Info
+Remove from Continue Watching
+
+
+
+
+A opção Remove from Continue Watching é importante porque dá controlo ao utilizador.
+
+──────────
+
+7.3 Estados de card
+
+text
+Default
+Focused / Hovered
+Pressed
+Loading
+Unavailable
+Locked
+Watched
+Partially watched
+Live
+Upcoming
+
+
+
+
+Para TV, o estado de foco é crítico. Tem de ser muito visível.
+
+──────────
+8. Continue Watching
+
+8.1 Objetivo
+
+É uma das funcionalidades mais importantes de streaming.
+
+Deve permitir:
+
+• retomar rapidamente;
+• remover itens;
+• mostrar progresso;
+• indicar próximo episódio;
+• evitar conteúdo “preso” para sempre.
+
+──────────
+
+8.2 UI recomendada
+
+Card de continue watching:
+
+text
+Thumbnail
+Título
+Episódio, se aplicável
+Progress bar
+Tempo restante ou posição
+CTA: Continuar
+Opção: Remover
+
+
+
+
+Exemplo:
+
+text
+Aula de Mobilidade
+12 min restantes
+[progress bar]
+
+
+
+
+──────────
+
+8.3 Regras UX
+
+• Se o utilizador viu >90%, considerar completo.
+• Se for episódio, sugerir próximo episódio.
+• Permitir remover.
+• Não misturar trailers com conteúdo principal, exceto se fizer sentido.
+• Sincronizar entre dispositivos.
+• Não perder progresso se a app fechar.
+
+──────────
+9. Watchlist / My List
+
+9.1 Objetivo
+
+A Watchlist responde à necessidade:
+
+“Quero guardar isto para mais tarde.”
+
+
+
+──────────
+
+9.2 Boas práticas
+
+• Botão disponível em cards e detail pages.
+• Feedback imediato: “Adicionado à lista”.
+• Estado claro: ícone preenchido quando já está guardado.
+• Vista própria com filtros simples.
+• Permitir remover facilmente.
+• Se a lista estiver vazia, dar sugestões.
+
+Estado vazio:
+
+text
+A tua lista ainda está vazia.
+
+Guarda conteúdos para veres mais tarde.
+[Explorar conteúdos]
+
+
+
+
+──────────
+
+10. Player
+
+O player é a experiência mais crítica.
+
+10.1 Objetivo
+
+O player deve ser invisível quando tudo corre bem e útil quando algo corre mal.
+
+──────────
+10.2 Controles essenciais
+
+Para VOD:
+
+text
+Play/Pause
+Seek bar
+Forward/Rewind 10s
+Volume
+Fullscreen
+Subtitles
+Audio language
+Quality, opcional
+Playback speed, opcional
+Next episode
+Back
+
+
+
+
+Para mobile:
+
+text
+Tap to show controls
+Double tap to seek
+Gestures simples
+Lock controls, opcional
+Orientation support
+
+
+
+
+Para TV:
+
+text
+Play/Pause
+D-pad seek
+Back behavior previsível
+Focus claro
+
+
+
+
+Para live:
+
+text
+Live badge
+Go Live / Voltar ao direto, se houver DVR
+No seek, se não houver DVR
+Estado do evento
+
+
+
+
+──────────
+
+10.3 Boas práticas de playback UX
+
+• Primeiro frame rápido.
+• Loading state claro.
+• Erros com linguagem humana.
+• Retry automático quando possível.
+• Não expulsar utilizador do player por pequenos erros.
+• Se falhar entitlement, explicar o que fazer.
+• Se falhar rede, indicar problema de ligação.[9:47 AM]• Se conteúdo indisponível, dizer claramente.
+• Guardar posição de reprodução.
+
+Erro mau:
+
+text
+Error 5003.
+
+
+
+
+Erro bom:
+
+text
+Não conseguimos iniciar este vídeo.
+
+Verifica a tua ligação e tenta novamente.
+[Tentar novamente]
+
+
+
+
+Erro de subscrição:
+
+text
+Este conteúdo está incluído no plano Premium.
+
+[Subscrever] [Voltar]
+
+
+
+
+──────────
+10.4 Quality setting / low bandwidth
+
+As fontes indicam casos de uso relacionados com seleção de qualidade de streaming e opções de baixa largura de banda.
+
+Para um produto pessoal, eu recomendaria:
+
+• Auto por defeito.
+• Opção “Poupar dados”.
+• Opção manual simples: Auto, Alta, Média, Baixa.
+• Mensagem clara se a mudança falhar.
+• Guardar preferência por dispositivo.
+
+UI simples:
+
+text
+Qualidade de vídeo
+
+Auto, recomendado
+Alta
+Média
+Baixa, poupa dados
+
+
+
+
+──────────
+
+10.5 Subtitles e áudio
+
+Boas práticas:
+
+• Legendas fáceis de ativar.
+• Mostrar idioma claramente.
+• Guardar preferência.
+• Suportar captions quando possível.
+• Não esconder legendas em menus profundos.
+
+──────────
+
+10.6 Binge / next episode
+
+Para séries ou cursos:
+
+• Mostrar “próximo episódio” antes do fim.
+• Dar countdown, mas permitir cancelar.
+• Respeitar preferências de autoplay.
+• Em cursos, talvez usar “Próxima aula” em vez de “Próximo episódio”.
+
+Exemplo:
+
+text
+Próxima aula começa em 8 segundos
+[Ver agora] [Cancelar]
+
+
+
+
+──────────
+
+11. Onboarding
+
+11.1 Objetivo
+
+Onboarding deve recolher o mínimo necessário para melhorar a experiência.
+
+Para MVP, não faças onboarding longo.
+
+──────────
+
+11.2 Fluxo recomendado
+
+text
+Welcome
+Escolher interesses, opcional
+Criar conta, se necessário
+Começar a ver
+
+
+
+
+Se fores SVOD:
+
+text
+Welcome
+Escolher plano
+Criar conta
+Pagamento
+Começar
+
+
+
+
+Mas sempre que possível, deixa o utilizador ver o catálogo antes de pagar.
+
+──────────
+
+11.3 Preferências iniciais
+
+Podes perguntar:
+
+text
+Que temas te interessam?
+Quanto tempo tens normalmente?
+Qual é o teu nível?
+Queres receber recomendações?
+
+
+
+
+Mas cuidado: cada pergunta extra aumenta abandono.
+
+Para nicho, 3–5 escolhas no máximo.
+
+──────────
+12. Login / Signup
+
+12.1 Boas práticas
+
+• Login simples.
+• Magic link ou email/password.
+• OAuth, se fizer sentido.
+• Não pedir dados desnecessários.
+• Mensagens de erro claras.
+• Não perder o contexto após login.
+
+Exemplo importante:
+
+text
+User clica num conteúdo premium
+-> é pedido login/subscrição
+-> depois do login, volta ao mesmo conteúdo
+
+
+
+
+Nunca mandar o utilizador para a homepage sem contexto.
+
+──────────
+
+12.2 Fricção
+
+Pior experiência:
+
+text
+Clica Play
+-> Login
+-> Homepage
+-> tem de procurar de novo
+
+
+
+
+Boa experiência:
+
+text
+Clica Play
+-> Login
+-> volta ao detalhe/player
+-> continua a intenção original
+
+
+
+
+──────────
+
+13. Commerce / Subscrição
+
+13.1 Objetivo
+
+Commerce deve ser claro, honesto e sem surpresas.
+
+──────────
+
+13.2 Pricing page
+
+Deve explicar:
+
+text
+Preço
+Período
+O que está incluído
+Se há ads ou não
+Cancelamento
+Trial, se houver
+Métodos de pagamento
+
+
+
+
+Evita linguagem ambígua.
+
+Bom exemplo:
+
+text
+Premium
+€7,99/mês
+Inclui:
+• Catálogo completo
+• Sem anúncios
+• Conteúdo exclusivo
+• Cancela quando quiseres
+
+
+
+
+──────────
+
+13.3 Paywall
+
+O paywall deve aparecer no momento certo.
+
+Tipos:
+
+text
+Hard paywall:
+  conteúdo bloqueado até subscrever
+
+Soft paywall:
+  permite trailer/amostra
+
+Freemium:
+  parte grátis, parte premium
+
+Metered:
+  X conteúdos grátis por mês
+
+
+
+
+Para nicho, eu gosto de freemium:
+
+text
+Trailer ou primeira aula grátis
+Catálogo completo com subscrição
+
+
+
+
+──────────
+
+13.4 Checkout
+
+Boas práticas:
+
+• Poucos passos.
+• Mostrar preço final antes de pagar.
+• Explicar renovação.
+• Mostrar termos e política de cancelamento.
+• Suportar erros de pagamento sem perder contexto.
+• Confirmar sucesso claramente.
+
+Fluxo:
+
+text
+Escolher plano
+Criar conta / login
+Pagamento
+Confirmação
+Começar a ver
+
+
+
+
+──────────
+13.5 Account / Billing
+
+A área de conta deve permitir:
+
+```text
+Ver plano atual[9:47 AM]Alterar plano
+Cancelar subscrição
+Atualizar método de pagamento
+Ver histórico, se necessário
+Gerir consentimentos
+Logout
+Eliminar conta, se necessário
+Não escondas cancelamento. Isso prejudica confiança.
+
+──────────
+
+*14. AVOD UX*
+
+Se tiveres anúncios, a experiência precisa de ser honesta.
+
+*14.1 Boas práticas*
+
+• Informar que o conteúdo tem anúncios.
+• Não exagerar frequência.
+• Evitar anúncios antes de vídeos muito curtos.
+• Mostrar countdown do anúncio.
+• Retomar o conteúdo corretamente após anúncio.
+• Se ad falhar, não bloquear o conteúdo indefinidamente.
+
+Exemplo:
+
+```text
+Anúncio · o vídeo começa em 15s
+
+
+
+
+──────────
+
+14.2 Onde usar ads
+
+Para MVP:
+
+text
+Pre-roll em conteúdo gratuito
+Mid-roll apenas em vídeos longos
+Sem post-roll obrigatório
+
+
+
+
+Evita:
+
+• 2 anúncios antes de um vídeo de 3 minutos.
+• mid-roll mal posicionado.
+• repetir sempre o mesmo anúncio.
+• anúncios com volume muito mais alto.
+
+──────────
+
+15. Live Events UX, nice-to-have
+
+Se adicionares eventos live, a UX precisa de estados temporais claros.
+
+15.1 Estados
+
+text
+Scheduled
+Pre-live
+Live
+Ended
+Replay processing
+Replay available
+Cancelled
+Failed
+
+
+
+
+──────────
+
+15.2 Event detail page
+
+Antes do evento:
+
+text
+Título
+Data/hora
+Countdown
+Descrição
+CTA: Lembrar-me
+CTA: Adicionar ao calendário
+Disponibilidade/requisitos
+
+
+
+
+Durante:
+
+text
+Live badge
+CTA: Ver em direto
+Informação de atraso, se necessário
+
+
+
+
+Depois:
+
+text
+Evento terminado
+Replay disponível em breve
+ou
+Ver replay
+
+
+
+
+──────────
+15.3 Boas práticas
+
+• Mostrar timezone de forma clara.
+• Permitir reminders.
+• Mostrar countdown.
+• Mostrar estado de “a transmissão começa em breve”.
+• Não mostrar erro técnico quando o evento simplesmente ainda não começou.
+• Ter fallback slate.
+• Se houver replay, manter a mesma página e trocar CTA para “Ver replay”.
+
+Exemplo:
+
+text
+O evento começa às 20:00
+Estamos a preparar a transmissão.
+[Adicionar lembrete]
+
+
+
+
+──────────
+
+16. Linear / TV UX, nice-to-have
+
+Linear só faz sentido se for simples e claro.
+
+16.1 Vistas necessárias
+
+text
+Live TV / Channels
+Channel detail
+Now / Next
+Simple guide
+Player
+
+
+
+
+Para MVP, basta:
+
+text
+Lista de canais
+Now/Next
+Player
+
+
+
+
+──────────
+
+16.2 Channel card
+
+Deve mostrar:
+
+text
+Logo/nome do canal
+O que está a dar agora
+O que vem a seguir
+Live badge
+CTA: Ver canal
+
+
+
+
+Exemplo:
+
+text
+Canal Fitness
+Agora: Mobilidade para principiantes · até 10:30
+A seguir: Treino funcional
+[Ver canal]
+
+
+
+
+──────────
+16.3 EPG
+
+Se fizeres guia:
+
+• simples primeiro;
+• foco em now/next;
+• evitar grelha complexa no mobile;
+• mostrar horários no timezone do utilizador;
+• permitir abrir detalhe do programa.
+
+──────────
+
+17. Estados vazios
+
+Estados vazios são parte importante da UX.
+
+17.1 Watchlist vazia
+
+text
+A tua lista está vazia.
+
+Guarda conteúdos para veres mais tarde.
+[Explorar conteúdos]
+
+
+
+
+17.2 Continue Watching vazio
+
+text
+Ainda não começaste nenhum conteúdo.
+
+Descobre algo para ver agora.
+[Ver recomendações]
+
+
+
+
+17.3 Search sem resultados
+
+text
+Não encontrámos resultados.
+
+Tenta outro termo ou explora estas categorias:
+[Documentários] [Curtos] [Populares]
+
+
+
+
+17.4 Sem subscrição
+
+text
+Este conteúdo faz parte do plano Premium.
+
+Subscreve para ver o catálogo completo.
+[Ver planos]
+
+
+
+
+17.5 Live indisponível
+
+text
+A transmissão ainda não começou.
+
+Volta às 20:00 ou ativa um lembrete.
+[Ativar lembrete]
+
+
+
+
+──────────
+
+18. Loading states e skeletons
+
+Boas práticas:
+
+• Usar skeletons em rails e cards.
+• Não mostrar ecrãs brancos.
+• Carregar primeiro a estrutura, depois imagens.
+• Lazy load em rails abaixo da dobra.
+• No player, loading deve ser explícito.
+• Se o carregamento demorar, mostrar ação de retry.
+
+Exemplo:
+
+text
+A carregar recomendações...
+
+
+
+
+Se falhar:
+
+text
+Não conseguimos carregar esta secção.
+[Tentar novamente]
+
+
+
+
+──────────
+
+19. Erros e recuperação
+
+19.1 Tipos de erro
+
+```text
+Rede
+Playback
+Conteúdo indisponível[9:47 AM]Subscrição necessária
+Pagamento falhado
+Sessão expirada
+Geo-blocking
+Live offline
+*19.2 Regra de ouro*
+
+A mensagem deve dizer:
+
+```text
+O que aconteceu
+O que o utilizador pode fazer
+
+
+
+
+Exemplo:
+
+text
+A tua sessão expirou.
+
+Inicia sessão novamente para continuar.
+[Iniciar sessão]
+
+
+
+
+──────────
+20. Personalização
+
+20.1 Explicar o porquê
+
+As fontes indicam que os utilizadores querem entender porque veem determinadas recomendações.
+
+Evita rails opacas:
+
+text
+Recommended
+
+
+
+
+Prefere:
+
+text
+Porque viste X
+Mais conteúdos de Y
+Popular entre fãs de Z
+Baseado na tua lista
+
+
+
+
+──────────
+
+20.2 Controlo do utilizador
+
+Dá autonomia:
+
+text
+Não tenho interesse
+Remover de Continue Watching
+Remover da lista
+Gerir preferências
+Desligar autoplay
+Limpar histórico, se necessário
+
+
+
+
+Isto melhora confiança.
+
+──────────
+
+21. Metadata visível
+
+Metadata não é só backend. É UX.
+
+21.1 Metadata útil para decisão
+
+As fontes indicam que estes sinais ajudam o utilizador a avaliar VOD:
+
+text
+Trailer
+Preview/clip
+Título
+Género
+Sinopse
+Mood
+
+
+
+
+Eu acrescentaria:
+
+text
+Duração
+Ano
+Idioma
+Legendas
+Classificação etária
+Nível, se nicho educativo/fitness
+Pessoas/criadores/instrutores
+
+
+
+
+──────────
+
+21.2 Evitar excesso
+
+Não mostrar tudo ao mesmo tempo.
+
+Hierarquia:
+
+text
+Card:
+  imagem, título, progresso, badge
+
+Detail:
+  descrição curta, género, duração, CTA
+
+Details expanded:
+  elenco, idioma, classificação, informações adicionais
+
+
+
+
+──────────
+22. Design visual
+
+22.1 Identidade
+
+Para streaming, o visual deve valorizar conteúdo.
+
+Boas práticas:
+
+• Fundo escuro funciona bem para vídeo, mas não é obrigatório.
+• Imagens devem dominar.
+• Tipografia legível.
+• Espaçamento generoso.
+• Contraste alto.
+• CTAs consistentes.
+• Badges discretos.
+
+──────────
+
+22.2 Sistema de componentes
+
+Define desde cedo:
+
+text
+Button
+Card
+Rail
+Hero
+Modal
+Toast
+Tabs
+Badge
+Progress bar
+Player controls
+Plan card
+Error state
+Skeleton
+
+
+
+
+Isto evita inconsistência.
+
+──────────
+
+22.3 Imagens
+
+Para streaming, imagens fazem grande parte da decisão.
+
+Precisas de:
+
+text
+Poster vertical
+Thumbnail 16:9
+Hero/banner
+Square, se social/mobile
+
+
+
+
+Boas práticas:
+
+• Evitar texto dentro da imagem quando possível.
+• Garantir safe area para overlays.
+• Ter fallback quando imagem falta.
+• Manter consistência visual por categoria.
+
+──────────
+
+23. Mobile UX
+
+23.1 Prioridades
+
+Em mobile:
+
+• menos rails visíveis ao mesmo tempo;
+• cards maiores;
+• CTAs fáceis de tocar;
+• player otimizado para gestos;
+• evitar menus complexos;
+• search muito acessível.
+
+Navegação recomendada:
+
+text
+Home
+Search
+My List
+Account
+
+
+
+
+Se live for importante:
+
+text
+Home
+Search
+Live
+My List
+Account
+
+
+
+
+──────────
+
+23.2 Mobile player
+
+Boas práticas:
+
+• Botões grandes.
+• Double tap para avançar/retroceder.
+• Legendas acessíveis.
+• Fullscreen fácil.
+• Retomar após troca de orientação.
+• Não perder playback ao bloquear ecrã, se áudio permitir.
+
+──────────
+24. Web UX
+
+24.1 Prioridades
+
+Em web:
+
+• hover states úteis;
+• cards com quick actions;
+• search rápido;
+• keyboard navigation básica;
+• player responsivo;
+• checkout simples.
+
+Hover em card pode mostrar:
+
+text
+Play
+Add to List
+More Info
+Duração
+Categoria
+
+
+
+
+Mas evita overlays demasiado ruidosos.
+
+──────────
+25. TV UX, se algum dia fizeres
+
+TV é muito diferente.
+
+25.1 Princípios
+
+• Foco visível é obrigatório.
+• Navegação por D-pad.
+• Menos texto.
+• Cards maiores.
+• Menos densidade.
+• Estados de foco claros.
+• Back button previsível.
+• Não depender de hover/mouse.
+
+25.2 TV Home
+
+text
+Hero
+Continue Watching
+Featured
+Popular
+Categories
+
+
+
+
+25.3 Player TV
+
+• Play/pause com botão central.
+• Seek simples.
+• Back mostra controls ou sai, mas comportamento consistente.
+• Legendas fáceis de abrir.
+
+──────────
+
+26. Acessibilidade
+
+Isto deve entrar desde início.
+
+26.1 Básico obrigatório
+
+• Contraste adequado.
+• Texto escalável.
+• Navegação por teclado.
+• Labels para leitores de ecrã.[9:47 AM]• Focus states visíveis.
+• Não depender apenas de cor.
+• Legendas/captions sempre que possível.
+• Controlos do player acessíveis.
+
+26.2 Motion/autoplay
+
+• Respeitar reduced motion.
+• Permitir desligar autoplay.
+• Evitar flashes.
+• Não iniciar som automaticamente.
+
+──────────
+
+27. Privacidade e confiança
+
+27.1 Consentimento
+
+Se recolheres dados para personalização, comunica de forma simples.
+
+Exemplo:
+
+text
+Usamos o teu histórico para recomendar conteúdos melhores.
+Podes gerir isto nas definições.
+
+
+
+
+27.2 Account settings
+
+Permitir:
+
+text
+Gerir dados
+Gerir comunicações
+Alterar password
+Eliminar conta
+Gerir subscrição
+
+
+
+
+──────────
+
+28. Notificações
+
+28.1 Usar com moderação
+
+Tipos úteis:
+
+text
+Novo episódio
+Evento live vai começar
+Conteúdo guardado está disponível
+Replay disponível
+Pagamento falhou
+Subscrição vai renovar
+
+
+
+
+Evita:
+
+• notificações genéricas todos os dias;
+• spam promocional;
+• notificações sem personalização.
+
+──────────
+29. Recomendações específicas para nicho
+
+A UX deve refletir o nicho.
+
+29.1 Fitness
+
+Vistas e filtros úteis:
+
+text
+Duração
+Nível
+Objetivo
+Equipamento
+Instrutor
+Intensidade
+Parte do corpo
+
+
+
+
+Rails:
+
+text
+Treinos rápidos
+Para principiantes
+Sem equipamento
+Continua o teu plano
+Hoje recomendamos
+Mobilidade e recuperação
+
+
+
+
+Detail page deve mostrar:
+
+text
+Duração
+Nível
+Equipamento
+Instrutor
+Objetivo
+Calorias, opcional
+
+
+
+
+──────────
+
+29.2 Educação / cursos
+
+Vistas úteis:
+
+text
+Cursos
+Aulas
+Percursos
+Progresso
+Certificados, se houver
+
+
+
+
+Rails:
+
+text
+Continua a aprender
+Aulas curtas
+Cursos populares
+Recomendado para o teu nível
+Novos módulos
+
+
+
+
+Detail page:
+
+text
+Objetivos de aprendizagem
+Módulos
+Duração total
+Nível
+Instrutor
+Progresso
+
+
+
+
+──────────
+
+29.3 Cinema / documentários
+
+Vistas úteis:
+
+text
+Filmes
+Séries
+Coleções
+Realizadores
+Festivais
+Géneros
+
+
+
+
+Rails:
+
+text
+Escolhas editoriais
+Premiados
+Curtas
+Novos documentários
+Mais vistos
+Porque viste X
+
+
+
+
+Detail page:
+
+text
+Trailer
+Sinopse
+Realizador
+País
+Ano
+Duração
+Idioma
+Legendas
+Prémios/festivais
+
+
+
+
+──────────
+29.4 Comunidade / criadores
+
+Vistas úteis:
+
+text
+Criadores
+Séries por criador
+Eventos
+Posts/notas, opcional
+
+
+
+
+Rails:
+
+text
+Novidades dos teus criadores
+Live em breve
+Mais visto pela comunidade
+Conteúdo exclusivo
+
+
+
+
+──────────
+
+30. Métricas UX que deves medir
+
+Não basta desenhar. Tens de medir.
+
+30.1 Discovery
+
+text
+Homepage rail impressions
+Card clicks
+CTR por rail
+Search usage
+Search zero results
+Add to watchlist
+Detail page views
+Trailer plays
+
+
+
+
+30.2 Playback
+
+text
+Playback start success rate
+Video start time
+First frame time
+Rebuffering
+Playback errors
+Completion rate
+Average watch time
+Resume success
+
+
+
+
+30.3 Commerce
+
+text
+Plan page views
+Checkout started
+Checkout completed
+Payment failed
+Trial started
+Trial converted
+Cancellation
+Paywall conversion
+
+
+
+
+30.4 Retention
+
+text
+Returning users
+Continue watching usage
+Watchlist usage
+Episodes watched per session
+Days active
+Churn indicators
+
+
+
+
+──────────
+
+31. Vistas recomendadas para o teu MVP
+
+Se eu estivesse a desenhar a primeira versão, faria isto:
+
+MVP obrigatório
+
+text
+Home
+Search
+Content Detail Page
+Player
+Login / Signup
+Subscription / Paywall, se SVOD
+Account
+Watchlist
+Continue Watching
+
+
+
+
+MVP opcional
+
+text
+Browse
+Categories
+Trailers
+Basic recommendations
+
+
+
+
+Pós-MVP
+
+text
+Personalized rails
+Advanced filters
+Profiles
+Notifications
+Live events
+Replay
+Linear / TV guide
+Downloads
+Ratings/comments
+
+
+
+
+──────────
+
+32. Estrutura de navegação recomendada
+
+Para web/mobile MVP:
+
+text
+Home
+Search
+My List
+Account
+
+
+
+
+Dentro da Home:
+
+text
+Continue Watching
+Featured
+Recommended
+New
+Popular
+Categories
+
+
+
+
+Dentro de Account:
+
+text
+Profile
+Subscription
+Playback preferences
+Notifications
+Privacy
+Help
+Logout
+
+
+
+
+Se adicionares live:
+
+text
+Home
+Search
+Live
+My List
+Account
+
+
+
+
+Se linear se tornar importante:
+
+```text
+Home
+Live TV
+Search
+My List[9:47 AM]Account
+──────────
+
+*33. Checklist por vista*
+
+*Home*
+
+• Mostra conteúdo relevante acima da dobra.
+• Continue Watching visível para users autenticados.
+• Rails com nomes explicativos.
+• Hero com CTA claro.
+• Imagens fortes.
+• Loading skeletons.
+• Estado de erro por rail, não página inteira.
+
+*Search*
+
+• Campo sempre focado ao abrir.
+• Sugestões antes de pesquisar.
+• Resultados rápidos.
+• Estado vazio útil.
+• Filtros simples.
+
+*Detail Page*
+
+• CTA principal claro.
+• Trailer/preview se disponível.
+• Metadata suficiente para decidir.
+• Conteúdo relacionado.
+• Estado de subscrição claro.
+• Progresso visível se já começou.
+
+*Player*
+
+• Start rápido.
+• Controlos claros.
+• Legendas acessíveis.
+• Erros compreensíveis.
+• Retry.
+• Guarda progresso.
+• Qualidade Auto por defeito.
+
+*Watchlist*
+
+• Adicionar/remover fácil.
+• Estado vazio útil.
+• Cards consistentes.
+
+*Account*
+
+• Subscrição visível.
+• Cancelamento fácil.
+• Preferências de playback.
+• Privacidade e notificações.
+
+*Paywall*
+
+• Explica valor.
+• Mostra preço claro.
+• CTA direto.
+• Não engana.
+• Volta ao conteúdo após pagar.
+
+*Live*
+
+• Countdown.
+• Estado claro.
+• Reminder.
+• Player live.
+• Replay quando disponível.
+
+*Linear*
+
+• Now/Next.
+• Lista de canais simples.
+• Horários claros.
+• Live badge.
+
+──────────
+
+*34. Anti-patterns a evitar*
+
+Evita:
+
+• Homepage cheia de rails sem critério.
+• Recomendações sem explicação.
+• Login obrigatório antes de ver qualquer coisa.
+• Paywall enganador.
+• Player com erros técnicos incompreensíveis.
+• Autoplay com som.
+• Search que só funciona com título exato.
+• Cards sem título ou contexto.
+• Filtros demasiado complexos.
+• Esconder cancelamento.
+• Não permitir remover de Continue Watching.
+• Live event mostrar erro quando ainda não começou.
+• Linear sem indicação do que está a dar agora.
+
+──────────
+
+*35. Recomendação final de UI/UX para o teu projeto*
+
+Eu desenharia a experiência com esta prioridade:
+
+```text
+1. Player fiável
+2. Detail page clara
+3. Home orientada a retomar e descobrir
+4. Search competente
+5. Watchlist e Continue Watching
+6. Paywall/subscrição simples
+7. Personalização explicável
+8. Live events com estados claros
+9. Linear simples com Now/Next
+
+
+
+
+A experiência ideal não precisa de ser complexa. Precisa de ser clara, rápida e confiável.
+
+Para um projeto de nicho, a vantagem competitiva não vem de ter centenas de funcionalidades. Vem de:
+
+• curadoria forte;
+• metadata útil;
+• descoberta simples;
+• playback sem fricção;
+• sensação de que a app “entende” o utilizador;
+• clareza no valor da subscrição.
+
+Se fores construir o MVP, eu começaria com estas vistas:
+
+text
+Home
+Search
+Detail
+Player
+My List
+Account
+Subscribe
+
+
+
+
+E só depois adicionaria:
+
+text
+Personalização avançada
+Live events
+Replay
+Linear
+EPG
+Ads avançados
+
+
+
+
+Em resumo:
+
+A melhor UI/UX para uma app de streaming de nicho é aquela que reduz escolha excessiva, aumenta confiança na decisão e leva o utilizador rapidamente de intenção para playback.
+
+──────────
+
+###
+
+Vitor Carvalho:
+que padrões são considerados importantes nas aplicações de clientes? como por exemplo retrocompatibilidade, thin clients, AB, etc..?
+
+Resposta:
+Pelo que encontrei nas fontes disponíveis, não parece haver uma lista única e oficial de “padrões importantes” para aplicações cliente, mas há um conjunto bastante consistente de princípios recorrentes em Global Apps / CLIP / Experimentation.
+
+Os padrões mais importantes seriam:
+
+• Thin clients / logic-less clients
+  • As aplicações cliente devem focar-se sobretudo na camada de apresentação.
+  • Regras de negócio, composição de dados, sanitização e flow control devem viver em CLIP ou serviços upstream.
+  • Exemplos explícitos encontrados:
+    • o cliente não deve juntar resultados de múltiplas APIs;
+    • o cliente não deve implementar regras de negócio divergentes por plataforma;
+    • lógica como “roadblocks” deve ser implementada uma vez em CLIP, não replicada em cada codebase.
+
+• Backend for Frontend / CLIP como camada de integração
+  • CLIP é descrito como a camada BFF entre clientes e backends.
+  • O objetivo é simplificar as apps, reduzir requests, centralizar lógica de negócio e expor interfaces simples e eficientes.
+  • Isto suporta diretamente o padrão de thin clients.
+
+• Server-side logic / server-driven behaviour
+  • Sempre que possível, comportamento e decisões devem vir do servidor.
+  • Há referências a ações server-driven e hints declarativas vindas de CLIP.
+  • O cliente continua responsável pelo rendering e UX, mas recebe dados/hints que evitam hardcoding e lógica divergente.
+
+• Data-driven clients
+  • As apps devem ser guiadas por dados sempre que possível.
+  • Quando o cliente precisa de variar layout ou comportamento, deve preferir hints declarativas vindas do backend em vez de regras codificadas localmente.
+  • Isto ajuda a suportar múltiplas propositions, marcas, territórios e experiências sem multiplicar lógica nos clientes.
+
+• A/B testing, feature flags e experimentation-first
+  • A experimentation platform integra com todos os clientes e muitos backends.
+  • O padrão preferido é lançar features inicialmente desativadas e ativá-las via MEG / Optimizely.
+  • Isto permite:
+    • rollouts faseados;
+    • kill switches;
+    • experiências A/B;
+    • desligar features sem novo release;
+    • desacoplar parte da entrega do release train.
+  • Também há uma preocupação explícita com guardrails de performance para experiências A/B, para garantir que testes não degradam jornadas críticas.
+
+• Backward compatibility / retrocompatibilidade
+  • As fontes destacam que mudanças não devem quebrar apps antigas.
+  • Exemplos encontrados:
+    • propriedades novas devem coexistir com antigas durante migrações, com fallback e deprecation warnings;
+    • novas server-driven actions não devem ser expostas “levemente” em versões existentes de APIs, porque apps antigas podem não as suportar;
+    • pode ser necessário versionar APIs quando se introduzem novas ações;
+    • estratégias como dual-stream ou suporte a legacy devices são usadas para rollouts controlados.
+  • Em resumo: novas capacidades devem ser introduzidas com fallback, versionamento, capability checks ou rollout controlado.
+
+• Forward compatibility / graceful degradation
+  • Relacionado com retrocompatibilidade: clientes devem falhar de forma controlada quando encontram algo que não suportam.
+  • Em feeds/deeplinks, por exemplo, há validação de compatibilidade entre feeds antigos/novos e apps antigas/novas.
+  • O ideal é evitar “ugly fail” e preferir fallback seguro, homepage, esconder ação, ou API versionada.
+
+• Performance como guardrail
+  • Performance é tratada como critério central, especialmente em client apps.
+  • Fontes mencionam App Load Time, PDP Load Time, latência de CLIP, caching, workers para offload de operações caras, e dashboards/alertas para experiências.
+  • O padrão é não aceitar uma solução só porque funciona visualmente; ela precisa preservar KPIs de performance.
+
+• Resiliência e kill switches
+  • Feature flags e experimentation payloads são usados também para kill switches.[10:21 AM]• Isto permite desligar rapidamente experiências ou features problemáticas.
+  • Também aparece a preocupação com caching, cache hit/miss, fallback e troubleshooting.
+• Multi-everything / evitar hardcoding
+  • A plataforma precisa suportar múltiplas propositions, providers, territories, marcas, línguas e devices.
+  • Isso implica evitar lógica hardcoded por mercado ou app.
+  • O cliente deve consumir configuração/dados/hints que permitam variação sem forks desnecessários.
+
+• Separação de responsabilidades
+  • Há referências a arquiteturas frontend em camadas:
+    • bootstrap/startup;
+    • UI/presentation;
+    • shared utilities;
+    • workers;
+    • generated code;
+    • mocks/tests.
+  • O padrão é manter clara a fronteira entre apresentação, serviços, estado, analytics, player, routing e workers.
+
+• Observabilidade e métricas
+  • A/B tests e releases precisam de métricas para tomada de decisão.
+  • Guardrails de performance, dashboards e alertas são considerados importantes.
+  • A ideia é conseguir identificar rapidamente impacto negativo numa jornada de cliente.
+
+• Release safety / controlled rollout
+  • Feature flags, rollouts faseados, versões por cliente/plataforma e testes de compatibilidade aparecem como padrões de segurança.
+  • Quando uma alteração não pode ficar atrás de feature flag — por exemplo, atualização de SDK ou mudança estrutural de app — há necessidade de comparar versões de cliente e medir impacto por versão/plataforma.
+
+Em forma resumida, eu diria que os princípios mais importantes são:
+
+• Clientes finos: apresentação no cliente, negócio no servidor.
+• CLIP/BFF como camada de abstração: simplificar clientes e centralizar lógica.
+• Data-driven e server-driven: evitar hardcoding e divergência entre codebases.
+• Experimentation-first: A/B, feature flags, kill switches e rollouts graduais.
+• Retrocompatibilidade: não partir apps antigas; usar versionamento, fallbacks e deprecation.
+• Performance e resiliência: proteger Core Vitals/jornadas críticas.
+• Multi-everything: suportar várias propositions, territories, brands e devices sem lógica específica espalhada.
+• Observabilidade: medir antes/depois, alertar e reverter rapidamente quando necessário.
+──────────

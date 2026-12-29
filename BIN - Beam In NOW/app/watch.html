@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Live broadcast · BIN</title>
+    <meta name="description" content="Watch a live broadcast on BIN, delivered peer to peer from the person filming. No account needed." />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:site_name" content="BIN · Beam In Now" />
+    <meta property="og:title" content="Live now on BIN" />
+    <meta property="og:description" content="Watch live, peer to peer, from the person filming." />
+    <meta property="og:image" content="https://bin.pt/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      (function () {
+        var flag = /[?&]broadcast=([^&]*)/.exec(location.search);
+        if (flag && flag[1] === '1') return;
+        if (flag && flag[1] === '0') {
+          document.documentElement.classList.add('watch-only');
+          return;
+        }
+        if (navigator.webdriver) return;
+        var native = window.BinNative;
+        if (native && native.isNativePlatform && native.isNativePlatform()) return;
+        var cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) return;
+        if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return;
+        var d = navigator.userAgentData;
+        var mobile = d && typeof d.mobile === 'boolean' ? d.mobile : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        if (!mobile) document.documentElement.classList.add('watch-only');
+      })();
+      document.addEventListener('DOMContentLoaded', function () {
+        if (location.protocol !== 'http:' || window.isSecureContext) return;
+        document.querySelectorAll('a[href*="broadcast"]').forEach(function (a) {
+          var u = new URL(a.getAttribute('href'), location.href);
+          u.protocol = 'https:';
+          a.setAttribute('href', u.href);
+        });
+      });
+    </script>
+  </head>
+  <body class="page-watch">
+    <header class="topbar">
+      <a class="btn btn-ghost btn-icon" href="./" aria-label="Back to the map"><svg data-icon="back"></svg></a>
+      <a class="brand" href="./" aria-label="BIN home">
+        <svg viewBox="0 0 172 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#f43f5e"/><path d="M40.36 22.04A13 13 0 0 1 40.36 41.96M23.64 41.96A13 13 0 0 1 23.64 22.04" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M46.14 15.15A22 22 0 0 1 46.14 48.85M17.86 48.85A22 22 0 0 1 17.86 15.15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-opacity=".7"/><circle cx="32" cy="32" r="6" fill="#fff"/><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M86 10V52"/><circle cx="98" cy="40" r="12"/><path d="M124 28V52"/><path d="M140 52V28M140 40A12 12 0 0 1 164 40V52"/></g><circle cx="124" cy="14" r="4.5" fill="#f43f5e"/></svg>
+      </a>
+      <span class="spacer"></span>
+      <a class="btn btn-primary go-live-top" href="broadcast.html"><svg data-icon="record"></svg>Go live</a>
+    </header>
+
+    <main class="watch-layout">
+      <section class="watch-main" aria-labelledby="title">
+        <div class="stage contain" id="stage">
+          <video id="video" autoplay muted playsinline aria-label="Live video"></video>
+          <div id="overlay" class="stage-message" role="status">
+            <div><div class="spinner"></div><p id="overlay-text">Finding the broadcast…</p></div>
+          </div>
+          <div class="hud hud-top">
+            <span id="live-pill" class="live-pill" hidden>LIVE</span>
+            <span id="viewers" class="chip media"><svg data-icon="eye"></svg><span id="viewer-count">0</span></span>
+            <span class="spacer"></span>
+            <span id="protected" class="chip media" hidden title="The broadcaster's IP address is hidden"><svg data-icon="shield"></svg>Protected</span>
+          </div>
+          <div id="hearts" class="hearts-layer" aria-hidden="true"></div>
+          <button id="unmute" class="btn btn-media unmute-btn" type="button" hidden><svg data-icon="mute"></svg>Tap for sound</button>
+        </div>
+
+        <h1 id="title" class="watch-title">Live broadcast</h1>
+        <div class="meta-row subtle">
+          <span id="started"></span>
+          <a id="where" class="link-btn" hidden></a>
+          <span id="tags"></span>
+          <span id="relaying"></span>
+        </div>
+        <div class="actions">
+          <button id="react" class="btn btn-primary" type="button" aria-label="Send a Heart"><span id="react-emoji" class="reaction-emoji" aria-hidden="true">&#x2764;&#xFE0F;</span><span id="react-count">0</span></button>
+          <button id="share" class="btn" type="button"><svg data-icon="share"></svg>Share</button>
+          <button id="more" class="btn btn-ghost" type="button"><svg data-icon="flag"></svg>Report or hide</button>
+        </div>
+      </section>
+
+      <aside class="card chat-card" aria-labelledby="chat-heading">
+        <h2 id="chat-heading" class="subtle">Live chat</h2>
+        <ul id="chat-log" class="chat-log" aria-live="polite"></ul>
+        <form id="chat-form" class="chat-row">
+          <input id="chat-input" class="input" maxlength="280" autocomplete="off" enterkeyhint="send" placeholder="Say something" aria-label="Chat message" />
+          <button class="btn btn-primary btn-icon" type="submit" aria-label="Send"><svg data-icon="send"></svg></button>
+        </form>
+      </aside>
+    </main>
+
+    <section id="more-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="more-title" hidden>
+      <h2 id="more-title">Viewing options</h2>
+      <label class="switch">
+        <input id="pref-relay" type="checkbox" />
+        <span><b>Help share this stream</b><small>Pass the video on to a few other viewers. Off on mobile data.</small></span>
+      </label>
+      <label class="switch">
+        <input id="pref-hide-ip" type="checkbox" />
+        <span><b>Hide my IP address</b><small id="hide-ip-note">Connect through a relay, so other viewers can't see your IP address.</small></span>
+      </label>
+      <div class="stack">
+        <button id="report" class="btn btn-block" type="button"><svg data-icon="flag"></svg>Report this broadcast</button>
+        <button id="mute-broadcaster" class="btn btn-danger btn-block" type="button">Hide this broadcaster on this device</button>
+        <button id="reconnect" class="btn btn-ghost btn-block" type="button">Reconnect</button>
+        <button class="btn btn-primary btn-block" type="button" data-close>Done</button>
+      </div>
+    </section>
+
+    <section id="report-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="report-title" hidden>
+      <h2 id="report-title">Report this broadcast</h2>
+      <p class="muted">Reports are public on Nostr. Site operators read them to decide what their site shows.</p>
+      <div class="field">
+        <span>Reason</span>
+        <div class="segmented" role="radiogroup" aria-label="Reason">
+          <label><input type="radio" name="reason" value="illegal" checked />Illegal</label>
+          <label><input type="radio" name="reason" value="spam" />Spam</label>
+          <label><input type="radio" name="reason" value="impersonation" />Fake</label>
+          <label><input type="radio" name="reason" value="other" />Other</label>
+        </div>
+      </div>
+      <label class="field report-note">
+        <span>What is wrong? (optional)</span>
+        <textarea id="report-note" class="input" rows="3" maxlength="500"></textarea>
+      </label>
+      <div class="stack">
+        <button id="report-send" class="btn btn-primary btn-block" type="button">Send report</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close>Cancel</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/pages/watch.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,94 @@
+name: cinestream-alfa
+
+# Só o caddy publica uma porta. Nunca acrescentar `ports:` aos outros serviços:
+# o Docker contorna o ufw e a porta ficaria aberta à LAN.
+
+x-server-env: &server-env
+  DATABASE_URL: postgres://cinestream:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/cinestream
+  MEDIA_ROOT: /srv/media
+  SESSION_DAYS: "30"
+  APP_VERSION: ${APP_VERSION:-dev}
+
+services:
+  caddy:
+    image: caddy:2.11
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR:-/srv/cinestream}/media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web, tusd]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment: *server-env
+    volumes:
+      - ${DATA_DIR:-/srv/cinestream}/media:/srv/media
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    # Sem DATABASE_URL nem volume de media: a web só fala com a API.
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    depends_on: [api]
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment: *server-env
+    volumes:
+      - ${DATA_DIR:-/srv/cinestream}/media:/srv/media
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  tusd:
+    image: tusproject/tusd:v2.10.1
+    user: "1000:1000"
+    command:
+      - -host=0.0.0.0
+      - -port=8080
+      - -base-path=/files/
+      - -behind-proxy
+      - -upload-dir=/srv/media/uploads
+      - -max-size=21474836480
+      - -disable-download
+      - -hooks-http=http://api:4000/internal/hooks/tusd
+      - -hooks-http-forward-headers=Cookie,Authorization
+      - -hooks-enabled-events=pre-create,post-finish,post-terminate
+    volumes:
+      - ${DATA_DIR:-/srv/cinestream}/media:/srv/media
+    depends_on: [api]
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cinestream
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: cinestream
+    volumes:
+      - ${DATA_DIR:-/srv/cinestream}/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinestream -d cinestream"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

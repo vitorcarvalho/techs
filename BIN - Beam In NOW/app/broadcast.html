@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Go live · BIN</title>
+    <meta name="description" content="Broadcast live video from your phone in one tap. Peer to peer, no account." />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://bin.pt/broadcast.html" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+  </head>
+  <body class="page-broadcast">
+    <main class="stage" id="stage">
+      <video id="preview" autoplay muted playsinline aria-label="Camera preview"></video>
+      <div id="cam-message" class="stage-message" role="status">
+        <div><div class="spinner"></div><p>Starting camera…</p></div>
+      </div>
+
+      <div class="hud hud-top">
+        <a id="close" class="btn btn-media btn-icon" href="./" aria-label="Back to the map"><svg data-icon="x"></svg></a>
+        <span id="live-pill" class="live-pill" hidden>LIVE</span>
+        <span id="timer" class="chip media" hidden>00:00</span>
+        <span class="spacer"></span>
+        <span id="viewers" class="chip media" hidden><svg data-icon="eye"></svg><span id="viewer-count">0</span></span>
+        <span id="reactions" class="chip media" hidden><span id="reaction-emoji" class="reaction-emoji" aria-hidden="true"></span><span id="reaction-count">0</span></span>
+        <button id="loc-chip" class="chip media" type="button"><svg data-icon="pin"></svg><span>Locating…</span></button>
+        <button id="shield-chip" class="chip media" type="button"><svg data-icon="shield"></svg><span>Protected</span></button>
+      </div>
+
+      <div id="hearts" class="hearts-layer" aria-hidden="true"></div>
+
+      <div class="hud hud-bottom">
+        <p id="error" class="error-banner" role="alert" hidden></p>
+
+        <div id="setup-controls">
+          <input id="title" class="input media title-input" maxlength="120" autocomplete="off" enterkeyhint="go"
+            placeholder="What's happening? Add #tags" aria-label="Title (optional)" />
+          <div class="bottom-row">
+            <button id="flip" class="btn btn-media btn-icon" type="button" aria-label="Switch camera"><svg data-icon="flip"></svg></button>
+            <button id="go-live" class="go-live-btn" type="button" disabled>Go live</button>
+            <button id="options" class="btn btn-media btn-icon" type="button" aria-label="Broadcast options"><svg data-icon="sliders"></svg></button>
+          </div>
+        </div>
+
+        <div id="live-controls" hidden>
+          <ul id="chat" class="chat-overlay" aria-live="polite" aria-label="Chat"></ul>
+          <form id="chat-form" class="chat-row">
+            <input id="chat-input" class="input media" maxlength="280" autocomplete="off" enterkeyhint="send" placeholder="Reply to viewers" aria-label="Chat message" />
+            <button id="share" class="btn btn-media btn-icon" type="button" aria-label="Share link"><svg data-icon="share"></svg></button>
+            <button id="flip-live" class="btn btn-media btn-icon" type="button" aria-label="Switch camera"><svg data-icon="flip"></svg></button>
+            <button id="end" class="btn btn-primary" type="button">End</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <section id="options-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="options-title" hidden>
+      <h2 id="options-title">Broadcast options</h2>
+      <label class="switch">
+        <input id="on-map" type="checkbox" checked />
+        <span><b>Show me on the map</b><small id="on-map-note">Uses your phone's location services. VPN locations are not used.</small></span>
+      </label>
+      <div class="field" id="precision-field">
+        <span>How precisely</span>
+        <div class="segmented" role="radiogroup" aria-label="Location precision">
+          <label><input type="radio" name="precision" value="8" />±20 m</label>
+          <label><input type="radio" name="precision" value="7" />±75 m</label>
+          <label><input type="radio" name="precision" value="6" />±600 m</label>
+          <label><input type="radio" name="precision" value="5" />±2.4 km</label>
+        </div>
+      </div>
+      <label class="switch">
+        <input id="protected-mode" type="checkbox" />
+        <span><b>Protected mode</b><small id="protected-note"></small></span>
+      </label>
+      <label class="switch">
+        <input id="low-bandwidth" type="checkbox" />
+        <span><b>Low bandwidth</b><small>Smaller video, for weak or crowded mobile networks.</small></span>
+      </label>
+      <details class="subtle">
+        <summary>Staying safe</summary>
+        <p>Protected mode hides your IP address from viewers. Your carrier, the TURN relay and the Nostr relays can still see that you are online, so use a trusted VPN or Tor for stronger protection. Faces of bystanders can identify them.</p>
+      </details>
+      <button class="btn btn-primary btn-block" type="button" data-close>Done</button>
+    </section>
+
+    <section id="type-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="type-title" hidden>
+      <h2 id="type-title">What are you broadcasting?</h2>
+      <p class="muted">Viewers react with the matching icon.</p>
+      <div id="type-grid" class="type-grid"></div>
+      <button class="btn btn-ghost btn-block" type="button" data-close>Cancel</button>
+    </section>
+
+    <section id="unprotected-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="unprotected-title" hidden>
+      <h2 id="unprotected-title">Go live without protection?</h2>
+      <p id="unprotected-text" class="muted">The first viewers can see your IP address, which can identify you. A trusted VPN reduces the risk.</p>
+      <div class="stack">
+        <button id="unprotected-go" class="btn btn-primary btn-block" type="button">Go live anyway</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close>Cancel</button>
+      </div>
+    </section>
+
+    <section id="end-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+      <h2 id="end-title">End the broadcast?</h2>
+      <p class="muted">Viewers see that the broadcast ended.</p>
+      <div class="stack">
+        <button id="end-confirm" class="btn btn-primary btn-block" type="button">End broadcast</button>
+        <button id="end-erase" class="btn btn-danger btn-block" type="button">End and erase BIN data from this phone</button>
+        <button class="btn btn-ghost btn-block" type="button" data-close>Keep going</button>
+      </div>
+    </section>
+
+    <section id="ended-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="ended-title" hidden>
+      <h2 id="ended-title">Broadcast ended</h2>
+      <p id="ended-summary" class="muted"></p>
+      <div class="stack">
+        <button id="again" class="btn btn-primary btn-block" type="button">Go live again</button>
+        <a class="btn btn-ghost btn-block" href="./">Back to the map</a>
+      </div>
+    </section>
+
+    <script type="module" src="/src/pages/broadcast.ts"></script>
+  </body>
+</html>

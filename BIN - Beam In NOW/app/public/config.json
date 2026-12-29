@@ -1,0 +1,11 @@
+{
+  "relays": ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net", "wss://offchain.pub"],
+  "iceServers": [{ "urls": ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }],
+  "turnCredentialsUrl": null,
+  "locationPrecision": 7,
+  "maxLocationErrorM": 500,
+  "maxTreeDepth": 6,
+  "broadcasterCapacity": { "desktop": 3, "mobile": 2 },
+  "relayCapacity": { "desktop": 3, "mobile": 1 },
+  "blocklistUrl": "blocklist.json"
+}

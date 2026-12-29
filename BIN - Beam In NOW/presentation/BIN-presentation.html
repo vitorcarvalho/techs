@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BIN · Beam In Now · Presentation</title>
+<link rel="icon" href="../app/public/icon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --signal: #f43f5e; --signal-strong: #e11d48; --soft: #ffe4e8;
+    --text: #0f172a; --text-2: #475569; --text-3: #64748b; --line: #e2e8f0; --surface-2: #f1f5f9;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b1120; font-family: var(--font); color: var(--text); }
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
+  .slide { position: absolute; width: 1920px; height: 1080px; padding: 96px 120px; background: #fff; display: none; transform-origin: center; overflow: hidden; }
+  .slide.active { display: flex; flex-direction: column; }
+  .slide::after { content: attr(data-n); position: absolute; right: 56px; bottom: 40px; font-size: 22px; color: var(--text-3); }
+  .slide .brand { position: absolute; left: 56px; bottom: 36px; height: 34px; opacity: .9; }
+  h1 { font-size: 92px; line-height: 1.02; letter-spacing: -0.035em; margin: 0; font-weight: 900; }
+  h2 { font-size: 64px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 850; }
+  .kicker { font-size: 24px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-strong); margin-bottom: 18px; }
+  .lead { font-size: 34px; line-height: 1.35; color: var(--text-2); max-width: 1400px; margin: 0 0 40px; }
+  p, li { font-size: 28px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 1.1em; } li { margin: 6px 0; } li::marker { color: var(--signal); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; flex: 1; min-height: 0; }
+  .cols.wide-right { grid-template-columns: 0.8fr 1.2fr; }
+  .shot { width: 100%; border-radius: 22px; box-shadow: 0 24px 60px rgba(15,23,42,.18); border: 1px solid var(--line); display: block; }
+  .phone-shot { height: 760px; border-radius: 40px; box-shadow: 0 24px 60px rgba(15,23,42,.25); justify-self: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 24px; }
+  .card { background: #f8fafc; border: 1px solid var(--line); border-radius: 28px; padding: 40px 36px; }
+  .card h3 { font-size: 34px; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .card p { font-size: 25px; color: var(--text-2); margin: 0; }
+  .card .ic { width: 72px; height: 72px; border-radius: 20px; background: var(--soft); color: var(--signal-strong); display: grid; place-items: center; margin-bottom: 24px; }
+  .card .ic svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-size: 26px; font-weight: 800; color: #fff; background: var(--signal); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 26px; }
+  th, td { text-align: left; padding: 18px 22px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 20px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
+  td:first-child { font-weight: 700; }
+  .pill { display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--soft); color: var(--signal-strong); font-weight: 700; font-size: 22px; }
+  .muted { color: var(--text-2); }
+  .title-slide { justify-content: center; background: radial-gradient(circle at 85% 15%, var(--soft) 0, transparent 40%), radial-gradient(circle at 10% 95%, #e0e7ff 0, transparent 35%), #fff; }
+  .title-slide img.logo { height: 150px; margin-bottom: 56px; align-self: flex-start; }
+  .title-slide .lead { margin-top: 32px; }
+  .dark { background: #0b1120; color: #f1f5f9; }
+  .dark .lead, .dark p { color: #cbd5e1; }
+  .dark::after { color: #64748b; }
+  video, .dark .print-only { height: 700px; width: auto; max-width: 100%; align-self: center; border-radius: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.45); background: #000; }
+  .flow { display: flex; align-items: center; gap: 22px; margin: 30px 0; }
+  .flow .node { padding: 22px 28px; border-radius: 20px; background: #f8fafc; border: 2px solid var(--line); font-size: 26px; font-weight: 700; text-align: center; }
+  .flow .node.hot { border-color: var(--signal); background: var(--soft); }
+  .flow .arrow { font-size: 40px; color: var(--signal); }
+  .tree { display: grid; justify-items: center; gap: 30px; margin-top: 10px; }
+  .tree .row { display: flex; gap: 26px; }
+  .tree .n { min-width: 170px; padding: 16px 18px; text-align: center; border-radius: 18px; border: 2px solid var(--line); background: #f8fafc; font-size: 22px; font-weight: 700; }
+  .tree .n.b { background: var(--signal); color: #fff; border-color: var(--signal); }
+  .tree .n.m { border-style: dashed; color: var(--text-3); }
+  .swatches { display: flex; gap: 20px; margin: 20px 0 30px; }
+  .sw { width: 150px; } .sw i { display: block; height: 110px; border-radius: 20px; border: 1px solid var(--line); margin-bottom: 10px; }
+  .sw b { display: block; font-size: 22px; } .sw span { font-size: 20px; color: var(--text-3); font-family: ui-monospace, Menlo, monospace; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  pre { font-size: 24px; line-height: 1.5; background: #0f172a; color: #e2e8f0; border-radius: 22px; padding: 28px 34px; margin: 0; white-space: pre-wrap; }
+  .nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+  .nav button { border: 0; border-radius: 999px; padding: 10px 18px; font: 600 15px var(--font); background: rgba(255,255,255,.14); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
+  .nav button:hover { background: rgba(255,255,255,.26); }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: #fff; height: auto; }
+    .deck { position: static; display: block; }
+    .slide { position: relative; display: flex !important; flex-direction: column; transform: none !important; page-break-after: always; break-after: page; }
+    .nav { display: none; }
+    video { display: none; }
+    .print-only { display: block !important; }
+  }
+  .print-only { display: none; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide title-slide">
+    <img class="logo" src="../app/public/logo.svg" alt="BIN logo" />
+    <div class="kicker">Beam In Now</div>
+    <h1>Live video from<br />people on the ground</h1>
+    <p class="lead">Anyone can broadcast from a phone. Anyone in the world can find it on a map and watch, peer to peer. No company in the middle.</p>
+    <p class="muted" style="font-size:24px">Project presentation · 2026-10-27</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Why</div>
+    <h2>When it matters, people on the ground are the news</h2>
+    <div class="cols">
+      <div>
+        <ul>
+          <li>News crews arrive late, leave early, or are not allowed in.</li>
+          <li>Coverage can be filtered by owners, advertisers or governments.</li>
+          <li>Periscope proved people want to go live from the street. Twitter launched it in 2015 and shut it down on 2021-03-31.</li>
+          <li>A service one company owns can disappear overnight.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>BIN gives power to the people</h3>
+        <p>A person at a protest taps Go live. Someone on another continent sees a red dot on the map, taps it, and watches what is happening right now. Nobody owns the network, so nobody can switch it off.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Who it is for</div>
+    <h2>Any live moment worth sharing</h2>
+    <p class="lead">Riots and protests are the reason BIN exists. The same tool fits every moment people want to show as it happens.</p>
+    <div class="grid4">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg></div><h3>Protests and riots</h3><p>Independent footage from inside the crowd, live.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Events</h3><p>Concerts, festivals, marathons, parades, matches.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div><h3>Places</h3><p>A square, a beach, a storm, a traffic jam, right now.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></div><h3>Hikes and travel</h3><p>Share the summit or the street market as you walk.</p></div>
+    </div>
+  </section>
+
+  <section class="slide dark">
+    <div class="kicker">Demo · 93 seconds</div>
+    <h2 style="margin-bottom:28px">Web, iPhone and Android on one live map</h2>
+    <video src="BIN-demo.mp4" poster="img/07-relay-tree.jpg" controls preload="metadata" playsinline></video>
+    <img class="print-only shot" src="img/07-relay-tree.jpg" alt="Demo still: the iPhone broadcasts, the web viewer relays to Android" />
+  </section>
+
+  <section class="slide">
+    <div class="kicker">How people use it</div>
+    <h2>Three steps, no account</h2>
+    <div class="cols wide-right">
+      <div>
+        <div class="num">1</div>
+        <p><b>Go live in one tap.</b> The camera is already on. A title is optional, and #hashtags in it become tags.</p>
+        <div class="num">2</div>
+        <p><b>Appear on the map.</b> The phone's GPS places the broadcast as an area, about ±75 m by default.</p>
+        <div class="num">3</div>
+        <p><b>Viewers share the load.</b> Each viewer can pass the video on to a few others.</p>
+      </div>
+      <img class="shot" src="img/04-web-map.jpg" alt="Web map with the new Lisbon broadcast and a worldwide live list" />
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Platforms</div>
+    <h2>One app on every screen</h2>
+    <div class="cols wide-right">
+      <div>
+        <ul>
+          <li><b>Web:</b> watch in any browser, nothing to install. Phones can broadcast from the browser too.</li>
+          <li><b>iPhone and Android:</b> BIN Lite wraps the bundled site; BIN is fully native. Both use native GPS and camera permissions.</li>
+          <li>All three read the same Nostr relays, so a broadcast from any device appears on every map.</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/02-overview.jpg" alt="Web browser, iPhone app and Android app side by side" />
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Finding broadcasts</div>
+    <h2>Public Nostr relays replace the server</h2>
+    <div class="flow">
+      <div class="node hot">Phone goes live</div><div class="arrow">&rarr;</div>
+      <div class="node">Announcement on several Nostr relays</div><div class="arrow">&rarr;</div>
+      <div class="node">Web map</div><div class="node">iPhone map</div><div class="node">Android map</div>
+    </div>
+    <div class="grid3">
+      <div class="card"><h3>Standard event</h3><p>NIP-53 live event (kind 30311) with title, tags, viewer count and status.</p></div>
+      <div class="card"><h3>Area, not a point</h3><p>A geohash cell plus shorter prefixes, so maps can ask for one region later.</p></div>
+      <div class="card"><h3>Always fresh</h3><p>Republished every 60 seconds. A map hides a broadcast after 3 silent minutes.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Video</div>
+    <h2>A relay tree of viewers, under a second per hop</h2>
+    <div class="cols">
+      <div>
+        <div class="tree">
+          <div class="row"><div class="n b">Broadcaster phone</div></div>
+          <div class="row"><div class="n">Viewer 1 relays to 3</div><div class="n">Viewer 2 relays to 3</div></div>
+          <div class="row"><div class="n">Viewer 3</div><div class="n">Viewer 4</div><div class="n">Viewer 5</div><div class="n m">mobile data: relays to none</div></div>
+        </div>
+        <ul style="margin-top:36px">
+          <li>The broadcaster's browser assigns every viewer a parent.</li>
+          <li>If a relaying viewer leaves, its children get a new parent in seconds.</li>
+          <li>Tens to about a hundred viewers per broadcast, with no video server.</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/07-relay-tree.jpg" alt="Demo: video goes from iPhone to the web viewer, which relays it to Android" />
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Safety first</div>
+    <h2>Protect the person filming</h2>
+    <div class="cols wide-right">
+      <img class="phone-shot" src="img/09-safety.png" alt="Broadcast options: show on map, precision, protected mode" />
+      <div>
+        <ul>
+          <li><b>Protected mode:</b> video goes through a TURN relay, so viewers never see the broadcaster's IP address.</li>
+          <li><b>Location from the phone only:</b> GPS, never IP. Fixes rougher than 500 m are rejected, so a VPN cannot misplace a protest.</li>
+          <li><b>Area, not a point:</b> ±20 m, ±75 m, ±600 m or ±2.4 km.</li>
+          <li><b>New anonymous identity</b> for every broadcast, and <b>End and erase</b> to wipe the phone.</li>
+          <li><b>Honest limit:</b> carriers and relays still see that a phone is online. A VPN or Tor helps.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Community</div>
+    <h2>Chat, reactions and reports</h2>
+    <div class="cols wide-right">
+      <div>
+        <ul>
+          <li>Chat and reactions travel through the relays, so they reach everyone even when the video tree changes.</li>
+          <li>Reactions follow the broadcast type: a heart, a flexed arm for protests, a music note for events, a landscape for walks.</li>
+          <li>Reports are public Nostr events. Each website keeps its own blocklist, and each viewer can hide a broadcaster.</li>
+          <li>There is no global delete button, by design.</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/08-chat.jpg" alt="Chat message from a web viewer appears on the iPhone and on Android" />
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Cost</div>
+    <h2>Zero euros to run</h2>
+    <table>
+      <tr><th>Piece</th><th>Provider</th><th>Cost</th></tr>
+      <tr><td>Website and apps</td><td>Cloudflare Pages, Netlify or GitHub Pages</td><td>Free</td></tr>
+      <tr><td>Discovery, signaling, chat</td><td>Public Nostr relays</td><td>Free</td></tr>
+      <tr><td>STUN</td><td>Cloudflare and Google</td><td>Free</td></tr>
+      <tr><td>TURN for protected mode</td><td>Cloudflare free tier, 1,000 GB a month</td><td>Free</td></tr>
+      <tr><td>Optional own server</td><td>Nostr relay, coturn and Caddy on a 1 vCPU, 1 GB Linux VM, one command to install</td><td>Optional</td></tr>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Challenging the first ideas</div>
+    <h2>What changed and why</h2>
+    <table>
+      <tr><th>First idea</th><th>Problem</th><th>BIN decision</th></tr>
+      <tr><td>Own Node.js signaling server</td><td>A server to pay for and a single point to block</td><td>Public Nostr relays</td></tr>
+      <tr><td>Phone makes HLS chunks</td><td>Browsers cannot make HLS, and chunks add 6 to 10 seconds</td><td>Live WebRTC tracks</td></tr>
+      <tr><td>p2p-media-loader swarm</td><td>Needs an HTTP origin that does not exist</td><td>Viewers forward tracks in a tree</td></tr>
+      <tr><td>Exact GPS coordinates</td><td>Can identify and endanger the broadcaster</td><td>Geohash cell, ±75 m by default</td></tr>
+      <tr><td>Libraries from public CDNs</td><td>Supply-chain and privacy risk</td><td>Everything bundled, static hosting</td></tr>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Design system</div>
+    <h2>Calm and light, with one loud colour for live</h2>
+    <div class="cols wide-right">
+      <div>
+        <img src="../app/public/logo.svg" alt="BIN logo" style="height:110px" />
+        <div class="swatches">
+          <div class="sw"><i style="background:#f43f5e"></i><b>Signal</b><span>#f43f5e</span></div>
+          <div class="sw"><i style="background:#0f172a"></i><b>Ink</b><span>#0f172a</span></div>
+          <div class="sw"><i style="background:#f8fafc"></i><b>Paper</b><span>#f8fafc</span></div>
+        </div>
+        <ul>
+          <li>System fonts and inline icons: nothing extra to download.</li>
+          <li>44 px touch targets, WCAG AA contrast, reduced-motion support.</li>
+          <li>Light theme by default, dark theme from the phone setting.</li>
+        </ul>
+      </div>
+      <div style="display:flex;gap:36px;justify-content:center">
+        <img class="phone-shot" style="height:700px" src="img/03-iphone-setup.png" alt="Broadcast screen before going live" />
+        <img class="phone-shot" style="height:700px" src="img/10-end.png" alt="End broadcast sheet" />
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Roadmap</div>
+    <h2>Safety first, then scale, then memory</h2>
+    <div class="grid4">
+      <div class="card"><span class="pill">Built</span><h3 style="margin-top:18px">Phase 1</h3><p>Map, one-tap broadcast, relay tree, chat, apps, optional server, tests.</p></div>
+      <div class="card"><span class="pill">Next</span><h3 style="margin-top:18px">Phase 2: safety</h3><p>Short-lived TURN credentials, TURN on port 443, face blur, panic gesture, translations.</p></div>
+      <div class="card"><span class="pill">Later</span><h3 style="margin-top:18px">Phase 3: scale</h3><p>Volunteer super-relays and an optional SFU for thousands of viewers.</p></div>
+      <div class="card"><span class="pill">Later</span><h3 style="margin-top:18px">Phase 4: context</h3><p>Event pages that group broadcasts from one place and time.</p></div>
+    </div>
+    <p class="muted" style="margin-top:40px">Honest limits: about a hundred viewers per broadcast today, no anonymity guarantee, and no help during a full internet shutdown.</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Try it</div>
+    <h2>Run it today</h2>
+    <div class="cols">
+      <pre>cd "misc/BIN - Beam In NOW/app"
+npm install
+npm run dev        # same HTTPS site on this computer and on Wi-Fi phones
+
+# native apps: see native/README.md
+cd ../native && ./sync-web.sh && ./validate-stores.sh
+
+cd ../app && npm test && npm run test:e2e</pre>
+      <div>
+        <ul>
+          <li><b>Web:</b> open the map, tap a dot, watch.</li>
+          <li><b>Android:</b> USB debugging on, press Run in Android Studio.</li>
+          <li><b>iPhone:</b> free Apple ID in Xcode, trust the developer on the phone, press Run.</li>
+          <li>Full guide: <code>docs/04-build-and-test.md</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Previous slide">&larr;</button><button id="count"></button><button id="next" aria-label="Next slide">&rarr;</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  slides.forEach((s, i) => {
+    s.dataset.n = `${i + 1} / ${slides.length}`;
+    if (!s.classList.contains('title-slide')) {
+      const logo = document.createElement('img');
+      logo.className = 'brand';
+      logo.src = s.classList.contains('dark') ? '../app/public/logo-on-dark.svg' : '../app/public/logo.svg';
+      logo.alt = '';
+      s.append(logo);
+    }
+  });
+  let current = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+  const fit = () => {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    slides.forEach((s) => (s.style.transform = `scale(${scale})`));
+  };
+  const show = (i) => {
+    current = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, n) => s.classList.toggle('active', n === current));
+    document.querySelectorAll('video').forEach((v) => v.closest('.slide').classList.contains('active') || v.pause());
+    document.getElementById('count').textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, '', `#${current + 1}`);
+  };
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  fit();
+  show(current);
+</script>
+</body>
+</html>

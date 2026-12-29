@@ -1,0 +1,19 @@
+{
+  "name": "@cs/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.mjs"
+  },
+  "dependencies": {
+    "@cs/contracts": "*",
+    "@cs/core": "*",
+    "@cs/db": "*",
+    "fastify": "^5.12.7",
+    "hash-wasm": "^4.12.0",
+    "zod": "^4.6.7"
+  }
+}

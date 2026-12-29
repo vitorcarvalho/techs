@@ -1,0 +1,15 @@
+**/DerivedData/
+**/.build/
+BinCore/.build/
+**/*.xcuserstate
+**/xcuserdata/
+**/build/
+**/.gradle/
+**/local.properties
+ios-lite/BINLite/www/**
+!ios-lite/BINLite/www/.gitkeep
+android-lite/app/src/main/assets/**
+!android-lite/app/src/main/assets/.gitkeep
+**/captures/
+local.env
+**/.kotlin/

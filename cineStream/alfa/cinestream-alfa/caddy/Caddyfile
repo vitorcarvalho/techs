@@ -1,0 +1,66 @@
+{
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# Rotas internas da API: só entre contentores, nunca de fora.
+	handle /internal/* {
+		respond 404
+	}
+
+	# API (web e, mais tarde, app móvel)
+	handle /api/v1/* {
+		reverse_proxy api:4000
+	}
+
+	# Upload resumível (tus)
+	handle /files/* {
+		reverse_proxy tusd:8080 {
+			flush_interval -1
+		}
+	}
+
+	# HLS: cada pedido é autorizado pela API
+	handle /media/hls/* {
+		forward_auth api:4000 {
+			uri /internal/media/authorize
+		}
+		@m3u8 path *.m3u8
+		header @m3u8 Content-Type application/vnd.apple.mpegurl
+		@ts path *.ts
+		header @ts Content-Type video/mp2t
+		header Cache-Control "private, max-age=30"
+		root * /srv
+		file_server
+	}
+
+	# Original: só quem gere o vídeo
+	handle /media/originals/* {
+		forward_auth api:4000 {
+			uri /internal/media/authorize
+		}
+		header Content-Disposition attachment
+		header Cache-Control "private, no-store"
+		root * /srv
+		file_server
+	}
+
+	# Qualquer outro caminho em /media não existe
+	handle /media/* {
+		respond 404
+	}
+
+	# Tudo o resto: páginas da app web
+	handle {
+		reverse_proxy web:3000
+	}
+}

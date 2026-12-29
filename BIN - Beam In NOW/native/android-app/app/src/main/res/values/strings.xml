@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BIN</string>
+    <string name="map">Map</string>
+    <string name="go_live">Go live</string>
+    <string name="share">Share</string>
+    <string name="search">Search a place, #tag or title</string>
+    <string name="connecting">Connecting…</string>
+    <string name="refresh">Refresh</string>
+    <string name="heart">Heart</string>
+    <string name="chat">Chat</string>
+    <string name="send">Send</string>
+    <string name="title_hint">What\'s happening? Add #tags</string>
+    <string name="end">End</string>
+    <string name="flip">Switch camera</string>
+</resources>

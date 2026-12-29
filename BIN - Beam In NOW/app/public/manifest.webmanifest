@@ -1,0 +1,20 @@
+{
+  "name": "BIN · Beam In Now",
+  "short_name": "BIN",
+  "description": "Live video from people on the ground. Find broadcasts on a world map and watch them peer to peer.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#f43f5e",
+  "categories": ["news", "social", "video"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Go live", "url": "./broadcast.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }]
+}

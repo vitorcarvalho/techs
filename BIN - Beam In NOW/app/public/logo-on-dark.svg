@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 64" role="img" aria-label="BIN - Beam In Now">
+  <rect width="64" height="64" rx="16" fill="#f43f5e"/>
+  <path d="M40.36 22.04A13 13 0 0 1 40.36 41.96M23.64 41.96A13 13 0 0 1 23.64 22.04" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M46.14 15.15A22 22 0 0 1 46.14 48.85M17.86 48.85A22 22 0 0 1 17.86 15.15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-opacity=".7"/>
+  <circle cx="32" cy="32" r="6" fill="#fff"/>
+  <path d="M86 10V52" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="98" cy="40" r="12" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M124 28V52" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M140 52V28M140 40A12 12 0 0 1 164 40V52" fill="none" stroke="#f1f5f9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="124" cy="14" r="4.5" fill="#f43f5e"/>
+</svg>

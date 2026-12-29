@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BIN · Beam In Now: live video from people on the ground</title>
+    <meta name="description" content="Watch live broadcasts from people at events and protests, found on a world map. Peer-to-peer video with no company in the middle. Free, open source, no account." />
+    <link rel="canonical" href="https://bin.pt/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BIN · Beam In Now" />
+    <meta property="og:title" content="BIN: live video from people on the ground" />
+    <meta property="og:description" content="Find live broadcasts on a world map and watch them peer to peer. No company in the middle." />
+    <meta property="og:url" content="https://bin.pt/" />
+    <meta property="og:image" content="https://bin.pt/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BIN logo and the line: live video from people on the ground" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://bin.pt/#app",
+            "name": "BIN · Beam In Now",
+            "url": "https://bin.pt/",
+            "description": "Peer-to-peer live video. People broadcast from their phones, and viewers find broadcasts on a world map and watch them directly from each other.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web, Android, iOS",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "featureList": [
+              "Live video from a phone browser or app",
+              "World map of live broadcasts with approximate locations",
+              "Peer-to-peer delivery: viewers relay video to each other",
+              "Protected mode hides the broadcaster's IP address",
+              "No account, a new anonymous identity per broadcast"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Who runs the video servers?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Nobody. Video goes from the broadcaster to the first viewers, and each viewer can pass it on to others. Public Nostr relays only help peers find each other." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can someone take a broadcast down?",
+                "acceptedAnswer": { "@type": "Answer", "text": "There is no central server to switch off. Each website copy (mirror) can choose what it shows, but the network itself keeps working on other mirrors and in the apps." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it safe to broadcast?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Protected mode hides your IP address from viewers, and each broadcast uses a new anonymous identity. Your location is shown as an area, not a point. Your mobile carrier can still see that you are online, so use a trusted VPN or Tor for stronger protection." }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need an account or an app?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No account. Watching works in any modern browser. Broadcasting works in a phone browser, and Android and iOS apps are available for better camera and location access." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        var flag = /[?&]broadcast=([^&]*)/.exec(location.search);
+        if (flag && flag[1] === '1') return;
+        if (flag && flag[1] === '0') {
+          document.documentElement.classList.add('watch-only');
+          return;
+        }
+        if (navigator.webdriver) return;
+        var native = window.BinNative;
+        if (native && native.isNativePlatform && native.isNativePlatform()) return;
+        var cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) return;
+        if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return;
+        var d = navigator.userAgentData;
+        var mobile = d && typeof d.mobile === 'boolean' ? d.mobile : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        if (!mobile) document.documentElement.classList.add('watch-only');
+      })();
+      document.addEventListener('DOMContentLoaded', function () {
+        if (location.protocol !== 'http:' || window.isSecureContext) return;
+        document.querySelectorAll('a[href*="broadcast"]').forEach(function (a) {
+          var u = new URL(a.getAttribute('href'), location.href);
+          u.protocol = 'https:';
+          a.setAttribute('href', u.href);
+        });
+      });
+    </script>
+  </head>
+  <body class="page-home">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="BIN home">
+        <svg viewBox="0 0 172 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#f43f5e"/><path d="M40.36 22.04A13 13 0 0 1 40.36 41.96M23.64 41.96A13 13 0 0 1 23.64 22.04" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M46.14 15.15A22 22 0 0 1 46.14 48.85M17.86 48.85A22 22 0 0 1 17.86 15.15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-opacity=".7"/><circle cx="32" cy="32" r="6" fill="#fff"/><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M86 10V52"/><circle cx="98" cy="40" r="12"/><path d="M124 28V52"/><path d="M140 52V28M140 40A12 12 0 0 1 164 40V52"/></g><circle cx="124" cy="14" r="4.5" fill="#f43f5e"/></svg>
+      </a>
+      <span class="spacer"></span>
+      <span id="relay-status" class="chip" title="Connection to the Nostr relays">Connecting…</span>
+      <a class="btn btn-primary go-live-top" href="broadcast.html">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/></svg>
+        Go live
+      </a>
+    </header>
+
+    <main>
+      <section class="home-app" aria-label="Live broadcasts">
+        <div id="map" class="map" role="region" aria-label="Map of live broadcasts">
+          <p class="map-placeholder">Loading map…</p>
+        </div>
+        <a class="btn btn-primary btn-lg fab" href="broadcast.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/></svg>
+          Go live
+        </a>
+        <aside class="panel" aria-labelledby="live-heading">
+          <div class="panel-head">
+            <h2 id="live-heading"><span class="pulse" aria-hidden="true"></span><span id="live-count">0</span> live now</h2>
+            <input id="tag-filter" class="input" type="search" placeholder="Search a place, #tag or title" aria-label="Search broadcasts" />
+          </div>
+          <ul id="stream-list" class="stream-list" aria-live="polite">
+            <li class="empty-state">Looking for live broadcasts…</li>
+          </ul>
+        </aside>
+      </section>
+
+      <article class="about">
+        <header>
+          <h1>Live video from people on the ground</h1>
+          <p class="lead">
+            BIN lets anyone broadcast live from a phone, and anyone in the world watch it. Broadcasts appear on a map.
+            The video travels directly between people, so no company decides what is shown.
+          </p>
+        </header>
+
+        <section aria-labelledby="how-heading">
+          <h2 id="how-heading" class="sr-only">How it works</h2>
+          <ol class="steps">
+            <li class="card"><h3>Go live in one tap</h3><p class="muted">Open BIN on your phone and press Go live. No account, no setup.</p></li>
+            <li class="card"><h3>Appear on the map</h3><p class="muted">Your phone's location services place the broadcast on the map, as an area rather than an exact point.</p></li>
+            <li class="card"><h3>Viewers share the load</h3><p class="muted">Each viewer can pass the video on to others, so a phone can reach a large audience without a video server.</p></li>
+          </ol>
+        </section>
+
+        <section class="faq" aria-labelledby="faq-heading">
+          <h2 id="faq-heading">Questions</h2>
+          <details class="card"><summary>Who runs the video servers?</summary><p>Nobody. Video goes from the broadcaster to the first viewers, and each viewer can pass it on. Public Nostr relays only help peers find each other.</p></details>
+          <details class="card"><summary>Can someone take a broadcast down?</summary><p>There is no central server to switch off. Each website copy can choose what it shows, but the network keeps working on other copies and in the apps.</p></details>
+          <details class="card"><summary>Is it safe to broadcast?</summary><p>Protected mode hides your IP address from viewers, and each broadcast uses a new anonymous identity. Your location is shown as an area. Your mobile carrier can still see that you are online, so use a trusted VPN or Tor for stronger protection.</p></details>
+          <details class="card"><summary>Do I need an account or an app?</summary><p>No account. Watching works in any modern browser. Broadcasting works in a phone browser, and the Android and iOS apps give better camera and location access.</p></details>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      BIN is free and open source. Map data &copy; OpenStreetMap contributors.
+      <a href="llms.txt">llms.txt</a>
+    </footer>
+    <noscript><p class="about">BIN needs JavaScript to find and play live broadcasts.</p></noscript>
+    <script type="module" src="/src/pages/map.ts"></script>
+  </body>
+</html>
